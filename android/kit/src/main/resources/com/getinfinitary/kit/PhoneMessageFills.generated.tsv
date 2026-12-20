@@ -7950,6 +7950,7 @@ taskBrowserStoppedGone
 taskBrowserStoppedIdle		
 taskBrowserStoppedQuit		
 taskBrowserStoppedTaskClosed		
+taskCaptainPartActivity		
 taskChecksRequiredNotReported		
 taskChecksWaitingForBatch		
 taskFilesListen		
@@ -7990,6 +7991,7 @@ taskLeftoversOthers	count,size	count
 taskMoveCrashHeld		
 taskMoveWithFirstmate		
 taskNextMoveCrewStopped	ago,until,why	
+taskNextMoveFirstmateSilent		
 taskNextMoveReviewStopped	ago,review,until,why	
 taskNoteReworkHeld	title	
 taskNoteSameFiles	head,reviewed	

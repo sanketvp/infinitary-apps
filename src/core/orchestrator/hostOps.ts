@@ -56,6 +56,7 @@ import { REQUIRED_ACTION_TERMINAL } from "./requiredActionCard";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake } from "./startWakes";
 import type { ChoiceSource } from "./voiceClickOnly";
+import { chainHead } from "./waitOwner";
 
 function startWaitRefusal(
   record: TaskRecord,
@@ -63,13 +64,20 @@ function startWaitRefusal(
   blockers: TaskRecord[],
   audience: "tool" | "captain",
   backlog = false,
+  head?: TaskRecord,
 ): string {
   const named = blockers.map(
     (blocker) =>
       `${blocker.key || blocker.id} "${blocker.title}"${blocker.status === "dropped" ? " (dropped)" : ""}`,
   );
-  const waits = `Cannot start ${handle} now: it waits on ${named.join(", ")}.`;
-  if (audience !== "tool") return waits;
+  const direct = `Cannot start ${handle} now: it waits on ${named.join(", ")}.`;
+  if (audience !== "tool") return direct;
+  // The chain's head (`chainHead`): work further down that the wait above
+  // reaches, whose own move ends every wait behind it.
+  const waits =
+    head && !blockers.some((blocker) => blocker.id === head.id)
+      ? `${direct} That work waits in turn; the end of the chain is ${head.key || head.id} "${head.title}", which is ${describeStatus(head)}: its move ends every wait behind it, so give that task its move rather than this one.`
+      : direct;
   const plural = (list: TaskRecord[]) => (list.length === 1 ? "" : "s");
   const dead = blockers.filter((blocker) => blocker.status === "dropped");
   if (dead.length === 0 && backlog) {
@@ -894,7 +902,14 @@ export class HostOps {
       .blockers(record.id)
       .filter((blocker) => !TaskService.blockerCleared(blocker));
     return blockers.length > 0
-      ? startWaitRefusal(record, handle, blockers, "tool", true)
+      ? startWaitRefusal(
+          record,
+          handle,
+          blockers,
+          "tool",
+          true,
+          chainHead(this.core.options.tasks.graph, record),
+        )
       : undefined;
   }
 
@@ -925,7 +940,15 @@ export class HostOps {
     const blockers = this.core.options.tasks.graph
       .blockers(record.id)
       .filter((blocker) => !TaskService.blockerCleared(blocker));
-    if (blockers.length > 0) return startWaitRefusal(record, handle, blockers, audience);
+    if (blockers.length > 0)
+      return startWaitRefusal(
+        record,
+        handle,
+        blockers,
+        audience,
+        false,
+        chainHead(this.core.options.tasks.graph, record),
+      );
     if (!this.core.options.tasks.graph.tagStartable(record))
       return tagWaitRefusal(handle, audience);
     return undefined;
