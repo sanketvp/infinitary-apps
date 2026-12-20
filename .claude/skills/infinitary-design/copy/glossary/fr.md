@@ -17,6 +17,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | About (the phone's Settings row) | À propos | Under This phone; holds the app's version and the privacy policy. |
 | account | compte | |
 | administrative template (Windows) | modèle d’administration | Windows’s own French name; the Group Policy editor shows « Modèles d’administration ». |
+| administrator password | Mot de passe administrateur | The account password for sudo, not a password to sign in over SSH. |
 | agent plugins | plugins d’agent | Only the plugins turned on in the person's coding agent; a panel stays "panneau". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agent basé sur l’IA | "agents d’IA" for AI agents in general. |
 | Allow (secrets approval button) | « Autoriser » |  |
@@ -219,6 +220,8 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | rigor levels: Quick, Default, Careful | Rapide, Par défaut, Minutieux | The rigor label reads "Soin : {care}". |
 | rule set (the host's own) | ensemble de règles | GitHub's French docs. |
 | run (of an automation) | exécution | "Prochaine exécution", "Dernière exécution"; the verb is "s’exécuter". |
+| Run command | Exécuter la commande | The final press in an administrator step names what will run. |
+| Run over SSH | Exécuter via SSH | Names the connection in the button that opens the review, unlike Run in Terminal. |
 | runbooks | procédures | The Settings section "Procédures". |
 | Save secret / Don't save (an ask for a secret) | Enregistrer le secret / Ne pas enregistrer | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | réinitialisation enregistrée | ChatGPT's saved resets for Codex; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |

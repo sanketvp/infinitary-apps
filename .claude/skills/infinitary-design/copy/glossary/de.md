@@ -19,6 +19,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | account | Konto | |
 | action (an integration action) | Aktion | |
 | administrative template (Windows) | administrative Vorlage | Windows' own German word; the Group Policy editor's folder is „Administrative Vorlagen“. |
+| administrator password | Administratorpasswort | The account password for sudo, not a password to sign in over SSH. |
 | agent plugins | Agenten-Plugins | Only the plugins turned on in the person's coding agent; a panel stays "Panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | KI-gestützter Agent | "KI-Agenten" for AI agents in general. |
 | Allow (secrets approval button) | „Erlauben“ |  |
@@ -221,6 +222,8 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | rigor levels: Quick, Default, Careful | Schnell, Standard, Sorgfältig | "{care} rigor" is "Sorgfalt: {care}". |
 | rule set (the host's own) | Regelsatz | GitHub's German docs. |
 | run (of an automation) | Lauf, laufen | "Nächster Lauf", "Zuletzt gelaufen", "Läuft". |
+| Run command | Befehl ausführen | The final press in an administrator step names what will run. |
+| Run over SSH | Über SSH ausführen | Names the connection in the button that opens the review, unlike Run in Terminal. |
 | Runbooks | Leitfäden | Plain word for a settings section a non-developer reads. |
 | Runs on | Läuft auf | |
 | Save secret / Don't save (an ask for a secret) | Geheimnis speichern / Nicht speichern | The ask card's buttons; never the word for keep. |
