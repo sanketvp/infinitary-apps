@@ -44,7 +44,7 @@ import {
 } from "./settleRefusals";
 import {
   changeName,
-  folderNotUpdatedText,
+  folderNotUpdatedSaid,
   mergedInLine,
   mergedOnLine,
   placeOf,
@@ -349,9 +349,11 @@ export class SettleService {
           ...receipt,
           ciAt: this.host.now(),
         });
+        const textSaid = said("recordNoteMergeLandedInto", { title: record.title, into });
         const continued = {
           ok: true,
-          text: `Merged "${record.title}" into ${into}.`,
+          text: englishOf(textSaid),
+          textSaid,
           continued: true,
           stillOpen,
         };
@@ -655,7 +657,7 @@ export class SettleService {
           status: "done",
           reason: "landed",
           actor: "host",
-          text: merged.line,
+          said: merged.lineSaid,
           data: merged,
           delivery: { landedHead: head },
         },
@@ -820,10 +822,16 @@ export class SettleService {
     }
     const record = this.host.tasks.get(taskId);
     if (!record) throw new Error(`Unknown task "${taskId}".`);
+    const change = changeName(record, pull.number);
+    const place = placeOf(this.host.repos, record, "");
+    const textSaid = place
+      ? said("recordClosedMergeAlreadyOn", { change, place })
+      : said("recordClosedMergeAlreadyOnHost", { change });
     return this.closeMerged(record, actor, {
       ok: true,
-      text: `${changeName(record, pull.number)} is already merged on ${placeOf(this.host.repos, record)}.`,
-      ...mergedOnLine(changeName(record, pull.number), placeOf(this.host.repos, record, "")),
+      text: englishOf(textSaid),
+      textSaid,
+      ...mergedOnLine(change, place),
       receipt: mergedReceipt(pull, { delivery: record.delivery }),
     });
   }
@@ -846,7 +854,8 @@ export class SettleService {
         status: "done",
         reason: "merged",
         actor,
-        text: result.text,
+        // The close's line as a fact, where the outcome's words are the app's own.
+        ...(result.textSaid ? { said: result.textSaid } : { text: result.text }),
         // Activity's line for the merge: the change and where it went in,
         // never its address (INF-1845).
         ...(result.line || data
@@ -908,11 +917,12 @@ export class SettleService {
     } catch (caught) {
       console.warn("[settle] the folder repair could not be filed:", caught);
     }
-    const text = folderNotUpdatedText(
+    const line = folderNotUpdatedSaid(
       refusal.cause,
       repair ? { key: repair.record.key || repair.record.id, filed: repair.filed } : undefined,
     );
-    this.host.tasks.note(record.id, text, {
+    const text = englishOf(line);
+    this.host.tasks.note(record.id, line, {
       news: true,
       feed: true,
       data: {
@@ -964,6 +974,7 @@ export class SettleService {
     return this.closeMerged(record, closeActor(actor), {
       ok: true,
       text: result.text,
+      ...(result.textSaid ? { textSaid: result.textSaid } : {}),
       ...(result.line ? { line: result.line } : {}),
       ...(result.lineSaid ? { lineSaid: result.lineSaid } : {}),
       ...(result.receipt ? { receipt: result.receipt } : {}),
@@ -1029,7 +1040,12 @@ export class SettleService {
           actor === undefined ? undefined : closeActor(actor),
         );
         this.host.tasks.delivery.activateFirstmateSteps(taskId);
-        this.host.tasks.note(taskId, result.text, mergedNote(result));
+        // A merge with no line of its own says its whole text, as a fact where it has one.
+        this.host.tasks.note(
+          taskId,
+          !result.lineSaid && result.textSaid ? result.textSaid : result.text,
+          mergedNote(result),
+        );
       },
       () => {},
     );
