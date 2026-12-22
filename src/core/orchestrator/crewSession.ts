@@ -10,6 +10,7 @@ import {
   appCommandsNote,
   appToolTextTokens,
   appToolWordsFor,
+  servedAsTools,
   splitAppCommands,
   unservedToolTokens,
 } from "../axi/appToolSwitch";
@@ -538,7 +539,7 @@ function servedCrewmateSpec(
       : held
         ? [held]
         : [];
-  const tools = split ? [...split.kept, ...carried] : answered;
+  const tools = split ? [...split.kept, ...carried] : servedAsTools(answered);
   const commandsNote = split
     ? appCommandsNote(
         split.commands,

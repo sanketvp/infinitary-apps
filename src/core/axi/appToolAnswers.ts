@@ -1,5 +1,5 @@
 import { type ForgeCheckState, isRedCheckState } from "@shared/checkSnapshot";
-import { encode } from "@toon-format/toon";
+import { decode, encode } from "@toon-format/toon";
 
 /**
  * AXI output shaping for the bridged app-tool commands
@@ -582,6 +582,20 @@ function shapeReadWorkflowAnswer(
 // 3. check_change (`infinitary-change-axi check`)
 // ---------------------------------------------------------------------------
 
+/**
+ * A query's answer is already the table it prints (src/core/sql/agentSqlAnswers.ts),
+ * cut to its served size there: read back whole, it prints as written, so
+ * nothing here can push it past that size.
+ */
+function shapeSqlAnswer(rawText: string): ShapedAppAnswer | undefined {
+  try {
+    const value: unknown = decode(rawText);
+    return isRecord(value) ? { data: value, help: [] } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function shapeCheckChangeAnswer(rawText: string): ShapedAppAnswer | undefined {
   const lines = rawText.split("\n");
   const factsIdx = lines.findIndex((line) => line.startsWith("facts: "));
@@ -976,6 +990,9 @@ export function shapeAppToolAnswer(
       break;
     case "note_progress":
       shaped = shapeNoteProgressAnswer(rawText);
+      break;
+    case "sql":
+      shaped = shapeSqlAnswer(rawText);
       break;
   }
   if (shaped) return shaped;
