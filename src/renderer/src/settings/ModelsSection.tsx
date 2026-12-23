@@ -129,9 +129,11 @@ export function ModelsSection({
   const dormant = [
     ...new Map((routing?.dormantPins ?? []).map((pin) => [servedModelKey(pin), pin])).values(),
   ];
+  const decisionsGeminiKept =
+    decisions?.natives.some((native) => native.id === "gemini" && native.keyStored) ?? false;
   // Live voice lists every provider even with nothing to place on the board.
   if (models.length === 0 && dormant.length === 0)
-    return <LiveVoiceGroup accountsKey={accountsKey} />;
+    return <LiveVoiceGroup accountsKey={accountsKey} decisionsGeminiKept={decisionsGeminiKept} />;
 
   const restorePins = () => {
     if (!routing) return;
@@ -260,7 +262,7 @@ export function ModelsSection({
               onSetDecisionUse={onSetDecisionUse}
             />
           )}
-          <LiveVoiceGroup accountsKey={accountsKey} />
+          <LiveVoiceGroup accountsKey={accountsKey} decisionsGeminiKept={decisionsGeminiKept} />
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <Button
               ref={resetButton}

@@ -190,7 +190,18 @@ export function catalogOf(view: LiveVoiceView): LiveVoiceCatalog[] {
  * one back. The list is read again when the accounts change (`accountsKey`),
  * when the key changes and when an unlock step closes.
  */
-export function LiveVoiceGroup({ accountsKey = "" }: { accountsKey?: string }) {
+export function LiveVoiceGroup({
+  accountsKey = "",
+  decisionsGeminiKept = false,
+}: {
+  accountsKey?: string;
+  /**
+   * Whether Decisions keeps a Gemini key. The two keys stay apart, each spent
+   * only through its own broker in Secrets, so a locked Google row says so
+   * (INF-16350's plan) rather than leave that key looking like it counts.
+   */
+  decisionsGeminiKept?: boolean;
+}) {
   const callsShown = useShellStore((s) => s.callsShown);
   const [view, setView] = useState<LiveVoiceView | null>(null);
   const [checking, setChecking] = useState<LiveVoiceModel | null>(null);
@@ -481,6 +492,7 @@ export function LiveVoiceGroup({ accountsKey = "" }: { accountsKey?: string }) {
                         })
                       : m.settingsLiveVoiceGeminiVoices()
                   }
+                  keptApart={entry.source === "gemini" && decisionsGeminiKept}
                   pickGone={pickedHere}
                   land={landing === entry.source}
                   onUnlock={() => unlock(entry.source)}
@@ -647,6 +659,7 @@ function LockedRow({
   source,
   reason,
   names,
+  keptApart,
   pickGone,
   land,
   onUnlock,
@@ -654,6 +667,8 @@ function LockedRow({
   source: LiveVoiceSource;
   reason: LiveVoiceLock;
   names: string;
+  /** Another feature keeps a key of this kind that this source never spends. */
+  keptApart: boolean;
   pickGone: boolean;
   land: boolean;
   onUnlock: () => void;
@@ -676,6 +691,11 @@ function LockedRow({
         <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>{names}</span>
         <span style={NOTE_STYLE}>{needOf(source)}</span>
         {why && <span style={{ ...NOTE_STYLE, color: "var(--warn)" }}>{why}</span>}
+        {keptApart && (
+          <span style={{ ...NOTE_STYLE, color: "var(--warn)" }}>
+            {m.settingsLiveVoiceDecisionsKeyApart()}
+          </span>
+        )}
         {pickGone && (
           <span style={{ ...NOTE_STYLE, color: "var(--warn)" }}>
             {m.settingsLiveVoicePickGone()}
