@@ -1382,3 +1382,13 @@ A migration adds `forge_account` to `repos`, null on every existing project, whi
 The project view reads it as an optional `forgeAccount`, so an older build reads past it; undoing the migration drops the column.
 A further account's sign-in sits in its own folder, `forges/<host>+<id>/`, which an older build never lists, so it still reads the host's first account from `forges/<host>/` as before.
 The format revision stays at 1.
+
+## A task's stay
+
+`task_execution` has `stay`, an integer that is never null and defaults to 0, and `stay_on`, the computer the stay is on, null for the first mate's computer (docs/helper.md, "A task's stay").
+Only `TaskExecutionStore` writes them, through `advanceStay`, and no published view reads them.
+The migration that adds them numbers every task already there as in its first stay, on the computer it runs on now (`addTaskStays`, `src/core/storage/taskStayMigration.ts`); a task a record import brings in has 0, no number, until its next start.
+The home's place in a computer's events keeps its stay in a `stay` file in the task's `placed` folder; one kept before has none and reads as the first stay.
+A computer keeps the stay in the task's `state.json` as an optional `stay`; one written before has none, and the computer takes the first stay its home names as its own.
+An older build ignores both columns and both keys, so it reads every record and folder as before; going back to it drops the numbering, which starts again at the next build that keeps it.
+Dropping both columns reverses the migration.

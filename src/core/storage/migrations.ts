@@ -28,6 +28,7 @@ import {
 } from "./inboxMigrations";
 import { addJobEnds, addJobStoppedByQuit } from "./jobEndsMigration";
 import { migrateAlwaysRoute } from "./migrateAlwaysRoute";
+import { addTaskStays } from "./taskStayMigration";
 import { migrateChanges } from "./migrateChanges";
 import { migrateGpt6Slots, migrateModelSlots } from "./migrateModelSlots";
 import { migrateOngoingWork } from "./migrateOngoingWork";
@@ -1743,4 +1744,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // account. The project view reads it as `forgeAccount`, optional, so an
   // older version reads past it. Dropping the column reverses it.
   (db) => addColumn(db, "repos", "forge_account", "TEXT"),
+  // A task's stay (docs/saved-data-compatibility.md, "A task's stay"): its
+  // own comment says what and how to undo it.
+  addTaskStays,
 ];
