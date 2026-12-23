@@ -621,6 +621,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
     "inf:devices:rename": (...a) => services.devices.rename(...a, services.ownComputerName),
     "inf:devices:set-hours": (target, hours) => services.devices.setHours(target, hours),
+    "inf:devices:hours": () => {
+      const own = services.devices.hours.of(null);
+      return { ...(own ? { own } : {}), devices: services.computers.list() };
+    },
     "inf:devices:set-ability": (deviceId, ability, on) =>
       setDeviceAbility(services, deviceId, ability, on, askingView()),
     // Answered in `Computers.foldAsked`, which knows the window that asked.
