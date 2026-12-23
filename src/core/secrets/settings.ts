@@ -318,6 +318,7 @@ export class SecretsSettings {
         this.message = line;
       },
       controller: (device) => this.options.controller?.(device) === true,
+      approvingComputer: (device) => this.options.approvingComputer?.(device) === true,
       computerName: (device) => this.options.computerName?.(device),
       homeName: () => this.options.homeName?.(),
       ...(this.options.changedElsewhere ? { changedElsewhere: this.options.changedElsewhere } : {}),
@@ -667,6 +668,7 @@ export class SecretsSettings {
         }),
       ),
       phones: this.enrollments.setups(),
+      ...this.enrollments.setupView(authority?.devices, allows === "here"),
       ...copyView(
         this.options.clipboard,
         allows === "here",
@@ -727,7 +729,7 @@ export class SecretsSettings {
     const answer = await owner.protected.pairedCopy(
       paired,
       input,
-      () => this.options.controller?.(paired) === true,
+      () => this.options.approvingComputer?.(paired) === true,
     );
     if (answer.state === "copied")
       this.options.changedElsewhere?.({ kind: "copy", window: paired });
@@ -902,11 +904,7 @@ export class SecretsSettings {
         !this.enrollments.askedBy(action.paired, remote)) ||
       (remote &&
         action.kind === "ask-phone" &&
-        !(await this.enrollments.canAsk(
-          owner.protected,
-          remote,
-          askingViewLists(SIGNED_SECRET_UPKEEP),
-        ))) ||
+        !(await this.enrollments.canAsk(owner.protected, remote))) ||
       (remote &&
         removal &&
         !owner.protected.authority()?.devices.some(({ paired }) => paired === remote))
@@ -921,7 +919,7 @@ export class SecretsSettings {
       }
       const window = {
         paired: remote,
-        active: () => this.options.controller?.(remote) === true,
+        active: () => this.options.approvingComputer?.(remote) === true,
         ask: (input: RecoveryAsk) => ask(remote, input),
       };
       if (await this.recovery.fromWindow(owner, action.kind, window))
