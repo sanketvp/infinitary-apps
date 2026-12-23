@@ -17,6 +17,7 @@ import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { phoneTailscaleSchema } from "./tailscale";
 import { updateLetGoSchema, updateWorkSchema } from "./update";
+import { workHoursSchema } from "./workHours";
 import { deviceWorkSetupSchema } from "./workSetup";
 
 export { deviceJoinedLine } from "./deviceJoined";
@@ -694,6 +695,12 @@ export const deviceViewSchema = z.strictObject({
    */
   abilities: deviceAbilitiesSchema.optional(),
   /**
+   * The hours it takes work the app places on its own (docs/devices.md,
+   * "Work hours"); absent is any time. A view that does not list
+   * `computer-work-hours` is sent the row without it.
+   */
+  workHours: workHoursSchema.optional(),
+  /**
    * The macOS user a computer that runs work runs as, as it said when it
    * joined; absent for a view.
    */
@@ -1168,6 +1175,8 @@ export const ownComputerNamesSchema = z.strictObject({
   chosen: deviceNameSchema.optional(),
   /** Whether this computer stays awake while its crew works (`computer-awake.md`). */
   awake: awakeLineSchema.optional(),
+  /** The hours this computer takes work the app places on its own (`computer-work-hours.md`); absent is any time. */
+  workHours: workHoursSchema.optional(),
 });
 export type OwnComputerNames = z.infer<typeof ownComputerNamesSchema>;
 

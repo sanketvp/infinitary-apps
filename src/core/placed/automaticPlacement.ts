@@ -26,6 +26,7 @@ import type { RepoView } from "@shared/repos";
 import { type ComputerResourceReading, RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
 import type { WorkShape } from "@shared/routingPolicy";
 import type { ComputerForges, ComputerSignIns } from "@shared/signIns";
+import type { WorkHours } from "@shared/workHours";
 import { type AccountSelectors, choiceThere } from "../computers/accountChoice";
 import { narrowServedThere } from "../models/piAccountLists";
 import { thisDeviceSystem } from "../platform";
@@ -59,6 +60,7 @@ import { withoutSignIn } from "./placedCopies";
 import { readPlacementFacts } from "./placementFacts";
 import { resourceCapacity } from "./resourceCapacity";
 import type { WorkDevices } from "./workDevices";
+import { nextOpening } from "./workHours";
 
 type Facts = {
   facts: PlacementFacts;
@@ -175,8 +177,13 @@ export class AutomaticPlacement {
       selectors: () => Pick<AccountSelectors, "over">;
       /** The resource receiver's clock: a witness is compared with when its samples began. */
       now?: () => number;
-      /** The wall clock a kept answer's quarter hour is read from; absent, `Date.now`. */
+      /** The wall clock a kept answer's quarter hour and each computer's hours are read from; absent, `Date.now`. */
       clock?: () => number;
+      /**
+       * The hours a computer takes work the app places (docs/devices.md,
+       * "Work hours"), null for this computer; absent or undefined, any time.
+       */
+      hoursOf?: (computerId: string | null) => WorkHours | undefined;
       /** Evidence that the conversation is running, including one reconciled after restart. */
       running: (task: TaskRecord) => boolean;
       localFacts?: typeof readPlacementFacts;
@@ -415,6 +422,16 @@ export class AutomaticPlacement {
         return undefined;
     }
     if (!this.stillCurrent(record, repo)) return undefined;
+    // Each computer whose hours are closed now, with when they next open.
+    // Read once per comparison, before the question, so a computer outside
+    // its hours is refused for that reason and never offered to the model.
+    const clockNow = this.options.clock?.() ?? Date.now();
+    const closed = new Map<string | null, number | null>();
+    for (const computer of computers) {
+      const hours = this.options.hoursOf?.(computer.computerId);
+      const opens = nextOpening(hours, clockNow);
+      if (opens !== clockNow) closed.set(computer.computerId, opens);
+    }
     const allowed = this.options.chooser?.allowed() ?? false;
     // What an answer is asked about: the computers in reach and, while the
     // use is on, the ask key. A kept answer counts only while this matches.
@@ -426,7 +443,14 @@ export class AutomaticPlacement {
       .map((computer) => computer.computerId ?? "")
       .sort()
       .join("\n")
-      .concat(`\n#${allowed ? (this.options.chooser?.askKey?.(record, repo) ?? "") : ""}`);
+      .concat(`\n#${allowed ? (this.options.chooser?.askKey?.(record, repo) ?? "") : ""}`)
+      // An hour that opens or closes a computer changes what the question sees.
+      .concat(
+        `\n@${[...closed.keys()]
+          .map((id) => id ?? "")
+          .sort()
+          .join(",")}`,
+      );
     const saved = this.picks.get(record.id);
     const quarter = quarterHourOf(this.options.clock?.() ?? Date.now());
     // An answer that depends on the clock is asked again once its quarter
@@ -450,7 +474,7 @@ export class AutomaticPlacement {
       let now = this.now();
       const live = this.options.resources.snapshot();
       this.reconcile();
-      const candidates: PlacementCandidate[] = computers.map((computer, index) => {
+      let candidates: PlacementCandidate[] = computers.map((computer, index) => {
         const read = facts[index];
         const valid =
           read &&
@@ -478,6 +502,7 @@ export class AutomaticPlacement {
             ? { reach: this.options.reachOf(computer.computerId) }
             : {}),
           workEnabled: true,
+          ...(closed.has(computer.computerId) ? { outsideHours: true as const } : {}),
           ...(valid ? { system: read.facts.system, chip: read.facts.chip } : {}),
           physicalComputerId: valid ? read.facts.physicalComputerId : null,
           tools: valid ? read.facts.tools : {},
@@ -540,25 +565,33 @@ export class AutomaticPlacement {
         const basis = continued?.task;
         const basisComputer = continued ? { computerId: continued.computerId } : undefined;
         const approvedBaseReaders = this.approvedBaseReaders(current);
-        const decision = evaluatePlacement({
-          requirements,
-          candidates,
-          ...(basisComputer ? { basisComputer } : {}),
-          ...(approvedBaseReaders ? { approvedBaseReaders } : {}),
-          reservations: pending.flatMap((task) =>
-            task.placement
-              ? [
-                  {
-                    orderId: task.placement.snapshot.orderId,
-                    physicalComputerId: task.placement.snapshot.physicalComputerId,
-                    demand: task.placement.snapshot.demand,
-                  },
-                ]
-              : [],
-          ),
-          ...(existing ? { boundComputer: { computerId: existing.snapshot.computerId } } : {}),
-          ...(pick && !existing ? { pick } : {}),
-        });
+        const evaluate = (compared: PlacementCandidate[]) =>
+          evaluatePlacement({
+            requirements,
+            candidates: compared,
+            ...(basisComputer ? { basisComputer } : {}),
+            ...(approvedBaseReaders ? { approvedBaseReaders } : {}),
+            reservations: pending.flatMap((task) =>
+              task.placement
+                ? [
+                    {
+                      orderId: task.placement.snapshot.orderId,
+                      physicalComputerId: task.placement.snapshot.physicalComputerId,
+                      demand: task.placement.snapshot.demand,
+                    },
+                  ]
+                : [],
+            ),
+            ...(existing ? { boundComputer: { computerId: existing.snapshot.computerId } } : {}),
+            ...(pick && !existing ? { pick } : {}),
+          });
+        let decision = evaluate(candidates);
+        // A captain's Start now starts at once: inside its computer's hours
+        // when one can take it, else on one outside them.
+        if (!decision.chosen && reading.captainStart && closed.size > 0) {
+          candidates = candidates.map(({ outsideHours: _closed, ...open }) => open);
+          decision = evaluate(candidates);
+        }
         const chosen = decision.chosen;
         const nameOf = (id: string | null) =>
           computers.find((row) => row.computerId === id)?.name ?? "The other computer";
@@ -609,6 +642,7 @@ export class AutomaticPlacement {
               ...(this.updating(row.computerId) ? { updating: true as const } : {}),
               ...(this.restarting(row.computerId) ? { restarting: true as const } : {}),
               capacity: row.capacity,
+              opensAt: closed.get(row.computerId) ?? undefined,
             })),
             requirements.demand,
             namedUnserved,
@@ -690,7 +724,8 @@ export class AutomaticPlacement {
               computerId: row.computerId,
               name: nameOf(row.computerId),
               physicalComputerId: row.physicalComputerId,
-              rejections: row.rejections,
+              rejections: row.rejections.filter((reason) => reason !== "outside-hours"),
+              ...(row.rejections.includes("outside-hours") ? { outsideHours: true as const } : {}),
               ...(row.reach ? { reach: row.reach } : {}),
               ...(this.updating(row.computerId) ? { updating: true as const } : {}),
               ...(this.restarting(row.computerId) ? { restarting: true as const } : {}),
@@ -793,6 +828,11 @@ export class AutomaticPlacement {
           ...using(device.id),
         })),
     ];
+  }
+
+  /** The hours a computer takes work the app places (`hoursOf`), null for this one; undefined is any time. */
+  hoursOf(computerId: string | null): WorkHours | undefined {
+    return this.options.hoursOf?.(computerId);
   }
 
   /** Whether someone uses each computer now, by its fresh reading, as one comparable text. */

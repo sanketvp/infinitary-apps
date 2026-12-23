@@ -51,6 +51,7 @@ import { awakeWords } from "./ownComputerNames";
 import { PhoneApprovals } from "./PhoneApprovals";
 import { PhoneTailscaleRow } from "./PhoneTailscaleRow";
 import { StandbyLine } from "./Standby";
+import { WorkHoursLine } from "./WorkHoursLine";
 
 /** One thing on a row that needs the captain: its sentence, and the one button that answers it. */
 type Notice = {
@@ -359,6 +360,7 @@ export function DeviceRow({
           onAskRemove={onAskRemove}
         />
       )}
+      {works && <WorkHoursLine computerId={device.id} device={label} hours={device.workHours} />}
       {works && onRestart && offersRestart(device, settling) && (
         <div className="fm-devices-row-acts">
           <Button

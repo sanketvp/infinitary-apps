@@ -44,6 +44,7 @@ import { ThisComputerAlone } from "./LocalTailscaleRow";
 import { StandbyQuestion, useStandbyViews } from "./Standby";
 import { KeepHomeQuestion } from "./TakeOverSection";
 import { TakeoverAddresses } from "./TakeoverAddresses";
+import { WorkHoursLine } from "./WorkHoursLine";
 import "./devices.css";
 import { AddedAddresses } from "./AddedAddresses";
 import type { DevicesTabViewProps } from "./devicesState";
@@ -388,6 +389,14 @@ export function DevicesTabView(
                   abilities={HOME_ABILITIES}
                   firstMate={homeFirstMate}
                   homeLabel={home}
+                />
+              )}
+              {renaming !== THIS_ROW && (
+                <WorkHoursLine
+                  computerId={null}
+                  device={here(HERE.this)}
+                  hours={ownNames?.workHours}
+                  onSaved={readOwnNames}
                 />
               )}
               <WaysSection {...props} />

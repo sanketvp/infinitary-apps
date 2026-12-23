@@ -138,6 +138,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | hold (on a task) | задерживать, задержка | "как только её перестанут задерживать". |
 | holds an override passes (named on a task's Activity) | asking first: сначала спросить; the open decisions: открытые решения; the waits: ожидание другой работы; the open parts: открытые части; the checks: проверки; the delivery proof: подтверждение доставки; the saved story: сохранённая история; the heavy-run line: очередь тяжёлых запусков; the cost limit: лимит затрат; a retired hold: задержка, которой больше нет | Joined as one list in the reader's language on the line. |
 | hook (Claude Code's, run before or after a call) | хук | Masculine, plural "хуки", the word Russian developers and Claude Code's Russian docs use; the setting is «Хуки». |
+| hours (a computer's, for work the app sends it on its own) | часы | «часы, когда он берёт работу, которую приложение само ему отправляет»; never named by the routing's own name. |
 | How to get it (an ask for a secret) | Как его получить | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (where an allowance reader reads from) | хаб | |
 | idle (a task or crewmate count) | простаивает | |
@@ -262,6 +263,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | spending budget (a pay-per-use account's own amount per day, week or month) | бюджет расходов | «Бюджет» alone on the button, the row and the task's facts; the menu item says «Бюджет расходов» and the command «Задать бюджет расходов»; the crew «распределяет работу» (paces) within it. Kept apart from «лимит» (a plan's allowance). |
 | standing reply (your words kept on a task, which pass its holds) | постоянный ответ | |
 | start | запустить | |
+| Start now (a task's or a card's button) | Запустить сейчас | Quoted «Запустить сейчас» mid-sentence. |
 | starter | заготовка | A button that begins a sentence in the message box. |
 | Steer (button) | Направить | |
 | stop | остановить | |
@@ -287,6 +289,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | this computer | этот компьютер | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | Этот телефон; Этот iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread (a card's replies) | переписка | Kept apart from "ветка", a branch. |
+| time zone | часовой пояс | As Settings → Automation names it; «в поясе {zone}» for times in a zone. |
 | token (a sign-in token a command prints) | токен | Only in the custom API form; "токены" also for counted model tokens. |
 | top bar | верхняя панель | "на верхней панели". |
 | turn (a first mate's or crewmate's) | ход | "Шаг" stays for a step. |
