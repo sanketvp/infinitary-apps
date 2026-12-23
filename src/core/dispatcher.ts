@@ -39,7 +39,6 @@ import { seatTool } from "./axi/appToolWords";
 import { batchesViewOf } from "./batches/viewSources";
 import { browserPolicyResult, withoutBrowserAttachment } from "./browser/browserPolicy";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
-import { pickerAt } from "./browser/captainFiles";
 import { prepareComposerTurn } from "./composerTurn";
 import { CONTRACT_CHANGES, contractChange, listsChange } from "./connection/contractChanges";
 import type { CoreServices } from "./coreServices";
@@ -109,7 +108,7 @@ import { recentFeed } from "./tasks/taskFeed";
 import { taskRowChannels } from "./tasks/taskRowChannels";
 import { dispatcherHomeUpdates } from "./update/homeUpdateWiring";
 import { createUpdateHold } from "./update/updateHold";
-import { homeViewWindows, type ViewWindows } from "./viewWindows";
+import { homeViewWindows, pickerAt, type ViewWindows } from "./viewWindows";
 import { projectPageFile } from "./workspace/projectPage";
 
 /**
