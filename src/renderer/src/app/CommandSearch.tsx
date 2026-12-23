@@ -28,6 +28,7 @@ import {
   searchableCard,
 } from "./cardSearchRows";
 import { cardStageUnreadSnapshot, subscribeCardStage } from "./cardStage";
+import { bringCardForward } from "./cardsBringForward";
 import { type CommandRow, commandRows, selectedSearchIndex, stepSelection } from "./commandRows";
 import { useCrewGroupingShown } from "./crewGroupingShown";
 import { type FirstMateSearchRow, firstMateSearchRows } from "./firstMateSearchRows";
@@ -145,7 +146,13 @@ function SearchPanel({
   const cards = includeCards
     ? cardSearchRows(shell, query, (card) => {
         const task = cardTaskOf(card);
-        return task ? { project: projectNames.get(task.projectId), key: task.key } : {};
+        return task
+          ? {
+              project: projectNames.get(task.projectId),
+              key: task.key,
+              away: task.awayCardId === card.id,
+            }
+          : {};
       })
     : [];
   // Each kept first mate by its computer's name, after the window's commands.
@@ -229,7 +236,18 @@ function SearchPanel({
     } else if ("cardId" in row) {
       const now = useShellStore.getState();
       const card = now.cards.find((candidate) => candidate.id === row.cardId);
-      if (!card || !searchableCard(card) || cardSearchRefusal(card, now.thisMac) !== null) return;
+      if (!card || cardSearchRefusal(card, now.thisMac) !== null) return;
+      if (!searchableCard(card)) {
+        if (card.ended || cardTaskOf(card)?.awayCardId !== card.id) return;
+        closeCommandSearch();
+        void bringCardForward(card.id, useShellStore.getState)
+          .then((shown) => {
+            const later = useShellStore.getState();
+            if (shown && later.view !== "home") later.setView("home");
+          })
+          .catch(() => {});
+        return;
+      }
       closeCommandSearch();
       if (now.focusCard(card.id) && now.view !== "home") now.setView("home");
     } else {
