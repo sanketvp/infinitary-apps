@@ -845,7 +845,7 @@ export class FirstmateContext {
     const whole = (value: unknown): ContextSection => ({ kind: "whole", value });
     const rows = (
       entries: readonly ContextRow[],
-      shape: { keys?: readonly string[]; rolling?: true } = {},
+      shape: { rolling?: true } = {},
     ): ContextSection => ({ kind: "rows", rows: entries, ...shape });
 
     // Plain JavaScript values; the whole payload goes to the TOON encoder at
@@ -897,7 +897,7 @@ export class FirstmateContext {
       computer_versions: whole(computerVersions),
       // Per project, so a count that moves sends that project's count alone (INF-16819).
       backlog_note: whole(backlog.length > 0 ? seatWords(BACKLOG_NOTE) : undefined),
-      backlog: rows(backlog, { keys: ["project"] }),
+      backlog: rows(backlog),
       // Every task assigned to the first mate stays listed until it closes
       // it (part 1 of INF-8221's plan, and the captain's "build it" on it):
       // whole in each new conversation and after each fold, then as it changes.
