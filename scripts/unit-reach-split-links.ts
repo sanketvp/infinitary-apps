@@ -124,6 +124,7 @@ export const SPLIT_OWNER_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/ownBatchesWords.test.ts",
       "src/core/orchestrator/planPartsStrip.test.ts",
       "src/core/orchestrator/repairLineage.bounded.test.ts",
+      "src/core/orchestrator/reportIntake.validationDeclarations.test.ts",
       "src/core/orchestrator/reviewHandoff.test.ts",
       "src/core/orchestrator/reviews.tier.test.ts",
       "src/core/orchestrator/settleFeed.test.ts",
