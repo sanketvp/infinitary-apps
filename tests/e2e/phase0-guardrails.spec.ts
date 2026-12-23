@@ -154,6 +154,7 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "runsOn",
     "setAbility",
     "setAddress",
+    "setHours",
     "setLocalTailscale",
     "setTailscale",
     "setUpHere",
