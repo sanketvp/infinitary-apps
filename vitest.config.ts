@@ -58,6 +58,8 @@ const isolatedUnit = [
   // Sets Node's process-wide TLS key exchange default.
   "src/main/hybridKeyExchange.test.ts",
   "src/core/selfSource/resolveAsync.test.ts",
+  // Spying on node:fs leaves later Secrets recipient streams waiting for data.
+  "src/core/integrations/savedOutsideData.test.ts",
   // Count disk reads by mocking node:fs, which a shared worker may already hold.
   "src/core/runbooks/runbooks.scanReads.test.ts",
   "src/core/tasks/keptJobs.reads.test.ts",
