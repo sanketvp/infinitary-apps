@@ -515,6 +515,12 @@ describe("local direct unit reach", () => {
       "src/core/orchestrator/sentWrites.ts",
       "src/core/forge/providers/github/gateway.test.ts",
     ],
+    // Its tests drive the panel handlers through the dispatcher, reaching them only through it.
+    [
+      "src/core/dispatcher.ts",
+      "src/core/dispatcher/pluginHandlers.ts",
+      "src/core/update/homeUpdateWiring.test.ts",
+    ],
     // It pins the tests a change selects, which the split owners' rows help decide.
     [
       "scripts/unit-reach-links.ts",
