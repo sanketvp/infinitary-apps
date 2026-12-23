@@ -271,7 +271,7 @@ export class Calls {
   /** The card in front changed, or none is. */
   card(callId: string, cardId: string | undefined): void {
     const call = this.current(callId);
-    if (call) this.show(call, cardId);
+    if (call && call.cardId === undefined) this.show(call, cardId);
   }
 
   /**
