@@ -44,6 +44,7 @@ import { CONTRACT_CHANGES, contractChange, listsChange } from "./connection/cont
 import type { CoreServices } from "./coreServices";
 import { setDeviceAbility } from "./devices/abilityChanges";
 import { isCaptainInput } from "./devices/captainPlaces";
+import { hoursRead, ownNameRead } from "./devices/hoursReads";
 import { RemoteLoginRefusedError } from "./devices/remoteLogin";
 import { accountHandlers } from "./dispatcher/accountHandlers";
 import { createActionTrail } from "./dispatcher/actionTrail";
@@ -613,18 +614,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:list": () => services.computers.list(),
     "inf:devices:invite": (request) => services.inviteDevice(request),
     "inf:devices:remove": (deviceId, when) => services.computers.remove(deviceId, when),
-    "inf:devices:own-name": () => {
-      const names = services.devices.names.ownNames(services.ownComputerName);
-      const awake = services.ownAwakeLine();
-      const workHours = services.devices.hours.of(null);
-      return { ...names, ...(awake ? { awake } : {}), ...(workHours ? { workHours } : {}) };
-    },
+    "inf:devices:own-name": () => ownNameRead(services),
     "inf:devices:rename": (...a) => services.devices.rename(...a, services.ownComputerName),
     "inf:devices:set-hours": (target, hours) => services.devices.setHours(target, hours),
-    "inf:devices:hours": () => {
-      const own = services.devices.hours.of(null);
-      return { ...(own ? { own } : {}), devices: services.computers.list() };
-    },
+    "inf:devices:hours": () => hoursRead(services),
     "inf:devices:set-ability": (deviceId, ability, on) =>
       setDeviceAbility(services, deviceId, ability, on, askingView()),
     // Answered in `Computers.foldAsked`, which knows the window that asked.
