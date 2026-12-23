@@ -107,7 +107,7 @@ data class PhonePanel(
      * or by the computer's English for one this app has no words for; any other panel's as served.
      */
     fun headerButtons(folded: Boolean): List<PhonePanelHeaderButton> = header.filter { !folded || it.emits != null }.map { button ->
-        if (isApp) PhonePanelWords.appHeaderLabel(id, button.id)?.let { button.copy(label = it) } ?: button else button
+        PhonePanelWords.appHeaderLabel(id, button.id)?.let { button.copy(label = it) } ?: button
     }
 
     companion object {

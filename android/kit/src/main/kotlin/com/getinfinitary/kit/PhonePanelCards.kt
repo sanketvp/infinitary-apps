@@ -91,7 +91,7 @@ class PhonePanelCards {
     fun emitNamed(panel: PhonePanel, name: String, data: JsonElement?): String? {
         val declared = panel.cards[name] ?: return null
         if (declared.view !in panel.cardViews) return null
-        val title = if (panel.isApp) PhonePanelWords.appCardTitle(panel.id, name) ?: declared.title else declared.title
+        val title = PhonePanelWords.appCardTitle(panel.id, name) ?: declared.title
         val card = PhoneJson.obj(
             "id" to PhoneJson.of(name), "view" to PhoneJson.of(declared.view), "title" to PhoneJson.of(title),
             "width" to declared.width?.let(PhoneJson::of), "height" to declared.height?.let(PhoneJson::of),
