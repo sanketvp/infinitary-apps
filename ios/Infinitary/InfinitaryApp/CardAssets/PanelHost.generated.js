@@ -147961,6 +147961,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `افتح قفل مخزن الأسرار على ${computer}. وحده GNOME Keyring يقبل كلمة مرور هنا، أما KWallet وKeePassXC فلا يقبلانها.`;
+      case "cs":
+        return `Odemkněte úložiště tajných údajů na počítači ${computer}. Heslo tu přijímá jen GNOME Keyring, nikoli KWallet ani KeePassXC.`;
       case "de":
         return `Entsperre deinen Geheimnisspeicher auf ${computer}. Nur GNOME Keyring nimmt hier ein Passwort an, KWallet und KeePassXC nicht.`;
       case "es":
@@ -147995,6 +147997,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `الأسرار مقفلة على ${computer}`;
+      case "cs":
+        return `Tajné údaje na počítači ${computer} jsou zamčené`;
       case "de":
         return `Geheimnisse sind auf ${computer} gesperrt`;
       case "es":
@@ -148028,6 +148032,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `حتى تفتح القفل، لا يستطيع الطاقم استخدام الأسرار المحفوظة أو تسجيلات الدخول في التكاملات أو مفاتيح Google وMCP.`;
+      case "cs":
+        return `Dokud je neodemknete, posádka nemůže používat uložené tajné údaje, přihlášení z Integrací ani klíče pro Google a MCP.`;
       case "de":
         return `Bis du sie entsperrst, kann die Crew gespeicherte Geheimnisse, Anmeldungen aus Integrationen sowie Google- und MCP-Schlüssel nicht nutzen.`;
       case "es":
