@@ -57196,6 +57196,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `نسخ التفاصيل`;
+      case "cs":
+        return `Zkopírovat podrobnosti`;
       case "de":
         return `Details kopieren`;
       case "es":
@@ -57370,6 +57372,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `راجع السجل المنسوخ بحثًا عن بيانات خاصة قبل مشاركته. لا تتضمن مسودة البلاغ العام على GitHub السجل.`;
+      case "cs":
+        return `Než zkopírovaný log nasdílíte, zkontrolujte, zda neobsahuje soukromé údaje. Návrh veřejného hlášení na GitHubu log neobsahuje.`;
       case "de":
         return `Prüfe kopierte Protokolle vor dem Teilen auf private Angaben. Der öffentliche GitHub-Entwurf enthält kein Protokoll.`;
       case "es":
@@ -57403,6 +57407,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `توقفت إعادة التشغيل عند الخطوة نفسها. جرّب تشغيل نائب القبطان هنا في هذه النافذة.`;
+      case "cs":
+        return `Spouštění se po restartu zastavilo ve stejném kroku. Zkuste volbu „Spustit tady“. První důstojník pak poběží v tomto okně.`;
       case "de":
         return `Der Neustart blieb beim selben Schritt hängen. Mit „Hier starten“ läuft dein erster Offizier in diesem Fenster.`;
       case "es":
@@ -57436,6 +57442,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `الإبلاغ عن هذه المشكلة`;
+      case "cs":
+        return `Nahlásit tento problém`;
       case "de":
         return `Problem melden`;
       case "es":
@@ -57469,6 +57477,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `إعادة التشغيل`;
+      case "cs":
+        return `Restartovat`;
       case "de":
         return `Neu starten`;
       case "es":
@@ -57502,6 +57512,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `تشغيل هنا`;
+      case "cs":
+        return `Spustit tady`;
       case "de":
         return `Hier starten`;
       case "es":
@@ -57535,6 +57547,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `لا يزال نائب القبطان يبدأ العمل`;
+      case "cs":
+        return `Váš první důstojník se stále spouští`;
       case "de":
         return `Dein erster Offizier startet noch`;
       case "es":
@@ -57571,6 +57585,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `الخطوة ${index} من ${count} · ${step}`;
+      case "cs":
+        return `Krok ${index} z ${count} · ${step}`;
       case "de":
         return `Schritt ${index} von ${count} · ${step}`;
       case "es":
@@ -57604,6 +57620,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `تجهيز الحسابات`;
+      case "cs":
+        return `Příprava účtů`;
       case "de":
         return `Konten vorbereiten`;
       case "es":
@@ -57637,6 +57655,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `انتظار الرد`;
+      case "cs":
+        return `Čekání na odpověď`;
       case "de":
         return `Auf Antwort warten`;
       case "es":
@@ -57670,6 +57690,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `تحميل الإضافات`;
+      case "cs":
+        return `Načítání pluginů`;
       case "de":
         return `Plug-ins laden`;
       case "es":
@@ -57703,6 +57725,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `فتح العمل المحفوظ`;
+      case "cs":
+        return `Otevírání uložené práce`;
       case "de":
         return `Gespeicherte Arbeit öffnen`;
       case "es":
@@ -57736,6 +57760,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `البحث عن أجهزة الكمبيوتر`;
+      case "cs":
+        return `Vyhledávání počítačů`;
       case "de":
         return `Computer suchen`;
       case "es":
@@ -57769,6 +57795,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `فتح الاتصال المحلي`;
+      case "cs":
+        return `Navazování místního spojení`;
       case "de":
         return `Lokale Verbindung öffnen`;
       case "es":
@@ -57802,6 +57830,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `الاتصال بنائب القبطان`;
+      case "cs":
+        return `Připojování prvního důstojníka`;
       case "de":
         return `Ersten Offizier verbinden`;
       case "es":
@@ -57835,6 +57865,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `الاتصال بخدمات استضافة المشاريع`;
+      case "cs":
+        return `Připojování ke službám, kde jsou uložené projekty`;
       case "de":
         return `Projektdienste verbinden`;
       case "es":
@@ -57868,6 +57900,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `بدء Infinitary`;
+      case "cs":
+        return `Spouštění Infinitary`;
       case "de":
         return `Infinitary starten`;
       case "es":
@@ -57901,6 +57935,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `بدء عمل الطاقم`;
+      case "cs":
+        return `Spouštění posádky`;
       case "de":
         return `Crew starten`;
       case "es":
@@ -57934,6 +57970,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `تجهيز مساحة عملك الشخصية`;
+      case "cs":
+        return `Příprava vašeho osobního pracovního prostoru`;
       case "de":
         return `Persönlichen Arbeitsbereich vorbereiten`;
       case "es":
@@ -57967,6 +58005,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `قراءة تسجيلات الدخول`;
+      case "cs":
+        return `Načítání přihlášení`;
       case "de":
         return `Anmeldungen lesen`;
       case "es":
@@ -58000,6 +58040,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `فتح المشاريع`;
+      case "cs":
+        return `Otevírání projektů`;
       case "de":
         return `Projekte öffnen`;
       case "es":
@@ -58033,6 +58075,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `التحقق من البيانات المحفوظة`;
+      case "cs":
+        return `Kontrola uložených dat`;
       case "de":
         return `Gespeicherte Daten prüfen`;
       case "es":
@@ -58066,6 +58110,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `تحميل الإعدادات والأدلة`;
+      case "cs":
+        return `Načítání nastavení a postupů`;
       case "de":
         return `Einstellungen und Handbücher laden`;
       case "es":
@@ -58099,6 +58145,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `قراءة إعدادات سطر الأوامر`;
+      case "cs":
+        return `Načítání nastavení shellu`;
       case "de":
         return `Shell-Einstellungen lesen`;
       case "es":
@@ -58132,6 +58180,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `التحقق من حدود الاستخدام`;
+      case "cs":
+        return `Kontrola limitů`;
       case "de":
         return `Kontingente prüfen`;
       case "es":
@@ -58165,6 +58215,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `فتح رسائل المهام`;
+      case "cs":
+        return `Otevírání zpráv k úkolům`;
       case "de":
         return `Auftragsnachrichten öffnen`;
       case "es":
@@ -58235,6 +58287,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `${seconds} ث في هذه الخطوة · المجموع ${total} ث`;
+      case "cs":
+        return `Tento krok: ${seconds} s · Celkem: ${total} s`;
       case "de":
         return `${seconds} s für diesen Schritt · ${total} s insgesamt`;
       case "es":
@@ -58268,6 +58322,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `لا يستجيب Infinitary`;
+      case "cs":
+        return `Infinitary neodpovídá`;
       case "de":
         return `Infinitary antwortet nicht`;
       case "es":
@@ -58301,6 +58357,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `اكتمل بدء التشغيل لكن تعذّر اتصال هذه النافذة. تحقق مما إذا كان برنامج الحماية يسمح بالاتصالات المحلية لتطبيق Infinitary.`;
+      case "cs":
+        return `Spouštění skončilo, ale toto okno se nemůže připojit. Zkontrolujte, zda bezpečnostní software na tomto počítači povoluje aplikaci Infinitary navázat spojení.`;
       case "de":
         return `Der Start ist abgeschlossen, aber dieses Fenster kann keine Verbindung herstellen. Prüfe, ob deine Sicherheitssoftware lokale Verbindungen für Infinitary zulässt.`;
       case "es":
@@ -58334,6 +58392,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `انتظر قليلاً. ستتصل هذه النافذة تلقائيًا.`;
+      case "cs":
+        return `Ještě chvíli počkejte. Toto okno se připojí automaticky.`;
       case "de":
         return `Gib ihm Zeit. Dieses Fenster verbindet sich automatisch.`;
       case "es":
