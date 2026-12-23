@@ -299,6 +299,7 @@ import SwiftUI
         guard webView === view, case .object(var fields)? = input else { return }
         fields["theme"] = .string(theme); fields["colorTheme"] = colorTheme?.frameValue ?? .null; fields["collapsed"] = .bool(collapsed); fields["textScale"] = .number(textScale)
         fields["focusedProjectId"] = focusedProjectId.map(PhoneJSON.string) ?? .null
+        fields["language"] = .string(PhoneWords.language)
         do {
             webView.callAsyncJavaScript("await window.phonePanel.mount(input)", arguments: ["input": try PhoneJSON.object(fields).foundation],
                                        in: nil, in: .page) { [weak self] result in

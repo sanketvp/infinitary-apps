@@ -117,6 +117,8 @@ class PanelPage(
     private var dark = false
     private var colorTheme: JsonElement = JsonNull
     private var textScale = 1.0
+    /** The app's language as the catalog names it (`catalog_language`), which the page's document speaks. */
+    private var language = "en"
     private var shown = false
     /** The presses of its header buttons that ask the panel, counted per button. */
     private val asks = mutableMapOf<String, Int>()
@@ -131,6 +133,8 @@ class PanelPage(
         this.dark = dark
         this.colorTheme = colorTheme
         this.textScale = textScale
+        // A new language makes the window again, and with it every panel's page, so the view's context names it.
+        language = context.getString(R.string.catalog_language)
         check(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) { "This System WebView cannot host a panel" }
         val served = Assets(context, mount)
         assets = served
@@ -331,6 +335,7 @@ class PanelPage(
         fields["colorTheme"] = colorTheme
         fields["collapsed"] = JsonPrimitive(collapsed)
         fields["textScale"] = JsonPrimitive(textScale)
+        fields["language"] = JsonPrimitive(language)
         fields["focusedProjectId"] = focusedProjectId?.let(::JsonPrimitive) ?: JsonNull
         // A promise's outcome comes back as a message: evaluateJavascript answers only the expression's own value.
         call(

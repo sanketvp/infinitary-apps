@@ -31,6 +31,7 @@ import { panelCardEmitSchema, panelCardIdSchema, panelCardKeptSchema } from "../
 import { FrameController } from "../../../src/renderer/src/plugins/frames/frameController";
 import { panelStylesheet } from "../../../src/renderer/src/plugins/frames/frameStylesheet";
 import { FRAME_BRIDGE_VERSION } from "../../../src/shared/plugins/bridge";
+import { setCurrentLanguage } from "../../../src/shared/i18n/current";
 import { changesSettings, panelPageActions, type PhonePagePanel, phonePanelChanges } from "./panelActions";
 import { phonePanelStore, phoneReads } from "./phoneReads";
 import { phonePressRule } from "./pressRule";
@@ -87,6 +88,11 @@ type Input = {
   focusedProjectId?: string | null;
   /** The device's Text Size as a factor of the Mac's sizes (docs/ios.md, "Text size"); 1 draws them as the Mac does. */
   textScale?: number;
+  /**
+   * The phone's language as the catalog names it (`ar`, `zh-Hans`), which the panel's document is born speaking, so its
+   * own words, its dates and its direction follow the phone as a window's panel follows the window. English unset.
+   */
+  language?: string;
   /** Its card views (`cards/<view>.tsx`): the views `cards.emit` may name. */
   cardViews: string[];
   /** Set when the page draws one of its cards on Home: the card, as `FramedCard` mounts it. */
@@ -289,6 +295,8 @@ window.addEventListener("message", (event: MessageEvent) => {
 
 window.phonePanel = {
   async mount(value) {
+    // Before anything is worded: the document's `lang` and `dir`, and every message this page words, read it.
+    setCurrentLanguage(value.language ?? "en");
     input = value;
     changes = phonePanelChanges(value.panel, tapped, ask);
     focusedProjectId = value.focusedProjectId ?? null;
