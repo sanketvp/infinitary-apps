@@ -321,6 +321,7 @@ export const SPLIT_OWNER_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/placed/placedRestartRecovery.test.ts",
       "src/core/placed/placedRunsOn.test.ts",
       "src/core/placed/placedSignIns.test.ts",
+      "src/core/placed/placedStays.test.ts",
       "src/core/plugins/installSources.installer.test.ts",
       "src/core/plugins/pluginInstaller.test.ts",
       "src/core/projectFiles/projectPanels.git.test.ts",
