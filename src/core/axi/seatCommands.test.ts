@@ -12,6 +12,7 @@ import {
 } from "../../../tests/helpers/generatedCalls";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createProjectReadTools } from "../pi/projectReadTools";
+import { createFirstmateSqlTool } from "../pi/sqlTool";
 import { validateToolArgs } from "../session/toolArgs";
 import type { BoundTool } from "../session/tools";
 import { fieldToFlag, fieldToKebab, type JsonSchema } from "./appToolCommands";
@@ -37,11 +38,14 @@ import { SEAT_COMMANDS } from "./seatRegistry";
 vi.setConfig({ testTimeout: 60_000 });
 
 /**
- * Every tool a first mate on commands holds: its typed tools and the reads of a project's folder,
- * which it holds only on commands (`projectReadTools.ts`).
+ * Every tool a first mate on commands holds: its typed tools, and the reads of a project's folder
+ * and the record query, which it holds only on commands (`projectReadTools.ts`, `sqlTool.ts`).
  */
 async function firstmateTools(): Promise<BoundTool[]> {
-  return [...(await typedTools()), ...createProjectReadTools(() => undefined)];
+  const sql = createFirstmateSqlTool({
+    query: async () => ({ columns: ["n"], rows: [{ n: 1 }], truncated: false, elapsedMs: 1 }),
+  });
+  return [...(await typedTools()), ...createProjectReadTools(() => undefined), sql];
 }
 
 type Ran = { tool: string; params: unknown };

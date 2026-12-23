@@ -335,6 +335,8 @@ export function setup(
     scheduler?: ConstructorParameters<typeof FirstmateAgent>[0]["scheduler"];
     selfSourceFacts?: ConstructorParameters<typeof FirstmateAgent>[0]["selfSourceFacts"];
     selfSourceFactsAsync?: ConstructorParameters<typeof FirstmateAgent>[0]["selfSourceFactsAsync"];
+    /** The agents' query over the record's views (`sql`); absent, the first mate holds none. */
+    agentSql?: ConstructorParameters<typeof FirstmateAgent>[0]["agentSql"];
     checkCi?: ConstructorParameters<typeof CrewSupervisor>[0]["checkCi"];
     mergeDecision?: ConstructorParameters<typeof CrewSupervisor>[0]["mergeDecision"];
     completionPresentation?: ConstructorParameters<
@@ -540,6 +542,7 @@ export function setup(
       ...(options.selfSourceFactsAsync
         ? { selfSourceFactsAsync: options.selfSourceFactsAsync }
         : {}),
+      ...(options.agentSql ? { agentSql: options.agentSql } : {}),
       recordUsage: (input) => usages.push(input),
       ...(options.noteCutOff ? { noteCutOff: options.noteCutOff } : {}),
       ...(options.sayOnCall ? { sayOnCall: options.sayOnCall } : {}),

@@ -904,7 +904,7 @@ describe("the Secrets command's disposable operation proof", () => {
     expect(macChannel.grant("mac-task", {}).env[AXI_BASH_ENV]).toBeUndefined();
   });
 
-  it("runs all 22 bridged app-tool verbs a launcher runs through the real launchers, blocks forged keys, enforces exit codes, and parks slow verbs", async () => {
+  it("runs all 23 bridged app-tool verbs a launcher runs through the real launchers, blocks forged keys, enforces exit codes, and parks slow verbs", async () => {
     // Intent: INF-9584 part 1 (command-bridge) — every verb through the real launcher,
     // forged key reaches nothing, refusals exit 1, malformed calls exit 2, slow verbs park.
     const channel = await openChannel();
@@ -977,6 +977,22 @@ describe("the Secrets command's disposable operation proof", () => {
         tool: "tasks",
         argv: ["--status", "open", "--limit", "5", "--no-side-effect"],
         expected: { status: "open", limit: 5, side_effect: false },
+      },
+      {
+        command: "infinitary-task-axi",
+        verb: "sql",
+        tool: "sql",
+        argv: [
+          "--query",
+          "SELECT project_key, COUNT(*) AS merged FROM v_tasks_v1 WHERE closed_at > ? GROUP BY project_key",
+          "--param",
+          "1797379200000",
+        ],
+        expected: {
+          query:
+            "SELECT project_key, COUNT(*) AS merged FROM v_tasks_v1 WHERE closed_at > ? GROUP BY project_key",
+          param: ["1797379200000"],
+        },
       },
       {
         command: "infinitary-card-axi",
@@ -1193,7 +1209,7 @@ describe("the Secrets command's disposable operation proof", () => {
       },
     ];
 
-    expect(cases).toHaveLength(22);
+    expect(cases).toHaveLength(23);
 
     for (const c of cases) {
       calls.length = 0;

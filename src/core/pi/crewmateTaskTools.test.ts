@@ -136,6 +136,10 @@ const CALLS: Record<string, { params: Record<string, unknown>; callback: string 
     callback: "onReviseRequiredAction",
   },
   tasks: { params: { status: "live", limit: 5 }, callback: "onQueryTasks" },
+  sql: {
+    params: { query: "SELECT state, count(*) AS n FROM v_tasks_v1 GROUP BY state" },
+    callback: "onSql",
+  },
   knowledge: { params: { action: "search", query: "wake queue" }, callback: "knowledge.read" },
   record_knowledge: {
     params: {

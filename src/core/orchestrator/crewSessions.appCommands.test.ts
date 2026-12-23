@@ -492,7 +492,7 @@ describe("the record query", () => {
     service: {
       query: async () => ({ columns: ["n"], rows: [{ n: 3 }], truncated: false, elapsedMs: 1 }),
     },
-    held: () => ({}),
+    holds: () => ({ held: {}, mark: "" }),
   });
 
   it.each<Backend>(["pi", "claude", "antigravity"])(
@@ -505,6 +505,7 @@ describe("the record query", () => {
       const off = await opened(backend, false, false, undefined, [], true, { agentSql });
       expect(served(off.spec.tools)).not.toContain("sql");
       expect(off.granted[0]?.tools).toContain("sql");
+      expect(off.spec.instructions.base).toContain("  - `infinitary-task-axi sql --query");
     },
   );
 
