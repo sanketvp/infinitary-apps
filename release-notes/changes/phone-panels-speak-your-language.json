@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "phone-panels-speak-your-language",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Panels on your phone speak its language",
+      "body": "On the iPhone, iPad and Android apps, what a panel draws on the Panels tab, such as the Batches panel's rows and its Start now and Pause buttons, and the cards a panel puts up on Home are in the phone's language, with its dates and times, and run right to left in Arabic. Before, they were always in English.",
+      "picture": {
+        "dark": "phone-panels-speak-your-language-dark.webp",
+        "light": "phone-panels-speak-your-language-light.webp",
+        "alt": "The Batches panel on an iPhone set to Arabic, its waiting change, the next batch's time and its Start now and Pause buttons in Arabic, laid out right to left."
+      },
+      "noDocsSite": "No page says which language a phone's panels show; the iPhone and iPad page and Settings, Language stay true as written.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}
