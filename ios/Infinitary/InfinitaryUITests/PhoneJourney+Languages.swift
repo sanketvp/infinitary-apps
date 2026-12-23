@@ -9,10 +9,12 @@ extension PhoneJourney {
     /// `generate-messages.ts --check`'s and tests/generate-messages.test.ts's ("write every catalog language's string files").
     /// INF-5005, the captain's answer to its review ("Translate the move card"): a move card the home saved in English
     /// reads its title, body and both buttons in the phone's language, live and after it was answered.
-    /// Data: the disposable home's join note and a move card its real projects wrote, the phone's own catalog words and
-    /// iOS's own language names.
+    /// INF-16922's goal: the app's own panels' titles read in the phone's language wherever the phone names a panel.
+    /// Data: the disposable home's join note, a move card its real projects wrote and a rule saved on its real core, which
+    /// opens the app's own Automation panel, the phone's own catalog words and iOS's own language names.
     /// Completion: each language's views pictured, the move card's title, opening sentence and buttons in that
-    /// language's words as the home words them, live and, answered, opened again, the row naming that language, Arabic's back arrow at the right,
+    /// language's words as the home words them, live and, answered, opened again, the Automation panel's title on the
+    /// Panels tab as the home words it, the row naming that language, Arabic's back arrow at the right,
     /// every word on Appearance marked under Apple's surrounding pseudo-language and inside the screen when doubled,
     /// and the row's keys (down from Theme, then Return) bringing iOS Settings forward.
     func testLanguages() async throws {
@@ -20,6 +22,8 @@ extension PhoneJourney {
         try await join()
         let moveCard = try await home("move-card")
         let english = try XCTUnwrap((moveCard["en"] as? [String: Any])?["title"] as? String)
+        let automationOn = try await home("panel-automation-on")
+        let panelTitles = try XCTUnwrap(automationOn["titles"] as? [String: String])
         for tag in ["ar", "ja"] {
             try await relaunch(["-AppleLanguages", "(\(tag))", "-AppleLocale", tag.replacingOccurrences(of: "-", with: "_")])
             XCTAssertTrue(app.staticTexts["card-title"].waitForPresence(timeout: 20), app.debugDescription)
@@ -77,6 +81,13 @@ extension PhoneJourney {
             }
             tab("tasks"); picture("language-\(tag)-tasks")
             tab("activity"); picture("language-\(tag)-activity")
+            tab("panels")
+            let automation = app.buttons["panel-header-automation"]
+            XCTAssertTrue(automation.waitForPresence(timeout: 20), app.debugDescription)
+            XCTAssertEqual(automation.label, try XCTUnwrap(panelTitles[tag]).uppercased(), "The Automation panel's title in \(tag)")
+            let rule = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Morning summary")).firstMatch
+            XCTAssertTrue(rule.waitForPresence(timeout: 60), app.debugDescription)
+            picture("language-\(tag)-panels")
             let language = try openAppearance()
             let name = Locale(identifier: tag).localizedString(forIdentifier: tag) ?? tag
             XCTAssertTrue(language.label.localizedCaseInsensitiveContains(name), "The Language row names \(name): \(language.label)")
@@ -90,6 +101,8 @@ extension PhoneJourney {
                 try await appearances("language-ar-appearance", showing: app.staticTexts["phone-theme-scope"])
             } else { picture("language-\(tag)-appearance") }
         }
+
+        _ = try await home("panel-automation-off")
 
         // Apple's pseudo-languages: every word the phone's own Swift writes comes from its string files, so each is
         // marked; doubled, every line still sits inside the screen.

@@ -15,12 +15,14 @@ import java.util.regex.Pattern
  * The `languages` part (scripts/android-test-plan.ts), what the iPhone's `testLanguages` checks: the app speaks a catalog
  * language set as its own, right to left in Arabic, with Japanese for another script; a move card the home saved in
  * English reads its title, opening sentence and both buttons in the app's language, live and, once answered, opened
- * again as a past card; Settings → Appearance names that language and opens the system's language page, by touch and by
+ * again as a past card; the app's own Automation panel's title reads in the app's language on the Panels tab (INF-16922's
+ * goal); Settings → Appearance names that language and opens the system's language page, by touch and by
  * the keyboard; under a pseudo-language every word on Appearance comes from the catalog and fits the screen; and in
  * Arabic a plan's chart runs right to left.
  *
- * Data: the disposable home's join card and a move card its real projects wrote, the app's own catalog words and
- * Android's own language names. Completion: each language's views pictured with the words the home words for it.
+ * Data: the disposable home's join card, a move card its real projects wrote and a rule saved on its real core, which
+ * opens the Automation panel, the app's own catalog words and Android's own language names. Completion: each language's
+ * views pictured with the words the home words for it.
  */
 @RunWith(AndroidJUnit4::class)
 class LanguagesJourney : TalkJourney() {
@@ -30,7 +32,9 @@ class LanguagesJourney : TalkJourney() {
         launchJoined()
         val moveCard = home("move-card")
         val english = moveCard.getJSONObject("en").getString("title")
-        for (tag in listOf("ar", "ja")) speaks(tag, moveCard.getJSONObject(tag), english)
+        val panelTitles = home("panel-automation-on").getJSONObject("titles")
+        for (tag in listOf("ar", "ja")) speaks(tag, moveCard.getJSONObject(tag), english, panelTitles.getString(tag))
+        home("panel-automation-off")
         pseudoLanguage()
         planChartRightToLeft()
         requireEveryFact()
@@ -63,7 +67,7 @@ class LanguagesJourney : TalkJourney() {
         requireSoon("The move card never came to the stage") { moveCardShown() }
     }
 
-    private fun speaks(tag: String, move: JSONObject, english: String) {
+    private fun speaks(tag: String, move: JSONObject, english: String, panelTitle: String) {
         speak(tag)
         requireVisible(By.res("card-title"), "a card in $tag", 20_000)
         picture("language-$tag-cards")
@@ -113,6 +117,12 @@ class LanguagesJourney : TalkJourney() {
         }
         tab("tasks"); picture("language-$tag-tasks")
         tab("activity"); picture("language-$tag-activity")
+        tab("panels")
+        fact("The Automation panel's title in $tag") {
+            requireWords(By.res("panel-header-automation"), panelTitle.uppercase(), "The Automation panel's title", 20_000)
+        }
+        requireSoon("The Automation panel draws the saved rule", 60_000) { pageParts().any { it.words.contains("Morning summary") } }
+        picture("language-$tag-panels")
         openAppearance()
         if (tag == "ar") {
             fact("Right to left, Back sits at the right") {

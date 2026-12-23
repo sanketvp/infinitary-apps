@@ -6,6 +6,9 @@ import type { Core } from "@core/index";
 import { openDatabase } from "@core/storage/db";
 import { seedTask } from "@core/tasks/seedTask";
 import { seedProject } from "@core/workspace/seedProject";
+import { APP_PANEL_TITLE_WORDS } from "@shared/appPanelWords";
+import { inLanguage } from "@shared/i18n/current";
+import { loadEveryLanguage } from "@shared/i18n/load";
 import { englishOf, said } from "@shared/i18n/said";
 import type { PersonalExtensionView, PersonalSnapshot } from "@shared/personal/manifest";
 import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with {
@@ -335,9 +338,12 @@ export function phonePanelControls(
     /**
      * A saved automation rule, which opens the app's own Automation panel on the computer and so on the phone
      * (docs/automation.md, "The Automation panel"), saved through the action Settings → Automation saves with.
+     * Answers the panel's title in each language the languages part reads it in, as the window words it.
      */
     async automationOn() {
       await library();
+      // Each language's words load on demand (docs/i18n.md, "The catalog").
+      await loadEveryLanguage();
       const rule = await core.dispatch("inf:automation:save", [
         {
           name: PHONE_AUTOMATION_RULE,
@@ -347,7 +353,10 @@ export function phonePanelControls(
         },
       ]);
       automationRule = rule.id;
-      return { ok: true };
+      const titles = Object.fromEntries(
+        ["ar", "ja"].map((tag) => [tag, inLanguage(tag, APP_PANEL_TITLE_WORDS.automation)]),
+      );
+      return { ok: true, titles };
     },
     async automationOff() {
       if (automationRule) await core.dispatch("inf:automation:delete", [automationRule]);
