@@ -1,4 +1,5 @@
 import type { ThisMac } from "@shared/devices";
+import type { RestartLock } from "@shared/secrets";
 import { isView } from "../devices/viewWords";
 
 /**
@@ -45,9 +46,16 @@ export async function readSecretsOffer(): Promise<{
   shown: boolean;
   crewOff: boolean;
   sitesOnly: boolean;
+  restartLock?: RestartLock;
 }> {
-  const { shown, crewOff } = await window.infinitary.secrets.shown();
-  if (shown) return { shown, crewOff: crewOff ?? false, sitesOnly: false };
+  const { shown, crewOff, restartLock } = await window.infinitary.secrets.shown();
+  if (shown)
+    return {
+      shown,
+      crewOff: crewOff ?? false,
+      sitesOnly: false,
+      ...(restartLock ? { restartLock } : {}),
+    };
   const sites = await Promise.resolve()
     .then(() => window.infinitary.browser.signIns())
     .catch(() => null);

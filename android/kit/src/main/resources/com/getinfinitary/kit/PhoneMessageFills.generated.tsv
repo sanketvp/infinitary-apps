@@ -5026,6 +5026,9 @@ secretsPcSaveOnHome	home
 secretsPcSaveOnHomeTask	home	
 secretsRecoveryNoWindow		
 secretsRecoveryOldWindow		
+secretsRestartThere	computer	
+secretsRestartTitle	computer	
+secretsRestartWaiting		
 secretsRowsAllow		
 secretsRowsAlways		
 secretsRowsAskedBy	task	
