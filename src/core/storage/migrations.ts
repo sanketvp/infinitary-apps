@@ -40,6 +40,7 @@ import { guardReaderOffers } from "./readerOffersMigration";
 import { moveReleaseWaitsToTags } from "./releaseWaitMigration";
 import { retireKeepOpen } from "./retireKeepOpen";
 import { addReviewGateColumn } from "./reviewGateMigration";
+import { addRunbookRuleColumns } from "./runbookRuleMigration";
 import {
   addHousekeepingIndexes,
   addPluginKind,
@@ -1767,4 +1768,6 @@ export const MIGRATIONS: readonly Migration[] = [
   // `ScheduleStore` is the only writer; no published view reads it. Dropping
   // the column reverses it.
   (db) => addColumn(db, "schedules", "event_read_yes", "TEXT"),
+  // The runbook a rule comes with; its own comment says what and how to undo it.
+  addRunbookRuleColumns,
 ];

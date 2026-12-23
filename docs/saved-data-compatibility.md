@@ -1404,3 +1404,11 @@ A rule saved before it carries none: a watch on a read that asks then looks only
 A watch's cursor lives in the existing `schedules.event_cursor` text, so no migration adds it.
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
 Undoing the migration drops the column, which no published view reads, and removes its history row; each watch on a read that asks then waits for a new Turn on.
+## The runbook a rule comes with
+
+A migration adds nullable `schedules.runbook_id` and `schedules.runbook_key`: the runbook a rule comes with, and the key of the rule file that brought it, left empty for a rule the first mate tied to the runbook (`docs/automation.md`, "Rules a runbook brings"; `src/core/storage/runbookRuleMigration.ts`).
+The same migration marks a saved `heartbeat` rule as the Heartbeat runbook's own, so it keeps its id, runs, notes and paused state; every other saved rule keeps null and is nobody's runbook rule.
+The Scheduler is the columns' only writer.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+An older side reading the automation list still sees the heartbeat rule as brought through `brought`, and the new `runbook` field is optional, so it shows every other runbook rule as an ordinary rule whose edit the home refuses.
+No published view reads the columns; undoing it drops both columns and removes the migration's history row.
