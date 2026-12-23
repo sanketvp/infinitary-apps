@@ -897,13 +897,19 @@ export class CrewFacts {
       // A started task in the backlog (INF-2062) waits for start_now, with how long it has.
       // A stop its crew declared (#357) names who, why and until, and what a start rests on.
       const stop = this.core.options.tasks.starts.crewStopOf(record);
-      // i18n-exempt: crew_status, served only to the first mate's model
+      // crew_status says how long; the first mate's context says since when (`times.gate`).
+      const backlogWords = (how: string) =>
+        stop
+          ? // i18n-exempt: crew_status, served only to the first mate's model
+            `stopped by ${stop.by === "review" ? `its review ${stop.review ?? ""}` : "its crewmate"}, in the backlog ${how}: ${stop.why}; until ${stop.until}. start_now picks it up with from naming the captain's words to start it, or reason naming what cleared`
+          : // i18n-exempt: crew_status, served only to the first mate's model
+            `started, in the backlog ${how}; start_now picks it up`;
+      const backlogSince =
+        record.status === "active" && record.backlogSince != null ? record.backlogSince : undefined;
       const backlog =
-        record.status === "active" && record.backlogSince != null
-          ? stop
-            ? `stopped by ${stop.by === "review" ? `its review ${stop.review ?? ""}` : "its crewmate"}, in the backlog ${formatDurationShort(Math.max(0, this.core.now() - record.backlogSince))}: ${stop.why}; until ${stop.until}. start_now picks it up with from naming the captain's words to start it, or reason naming what cleared`
-            : `started, in the backlog ${formatDurationShort(Math.max(0, this.core.now() - record.backlogSince))}; start_now picks it up`
-          : undefined;
+        backlogSince === undefined
+          ? undefined
+          : backlogWords(formatDurationShort(Math.max(0, this.core.now() - backlogSince)));
       const gate = starting
         ? undefined
         : (backlog ??
@@ -974,11 +980,20 @@ export class CrewFacts {
         ...(stalled ? { stalled } : {}),
         ...timing.words,
         ...(line ? { line: line.words } : {}),
-        ...(Object.keys(timing.times).length > 0 || stalledSince || line?.times
+        ...(Object.keys(timing.times).length > 0 ||
+        stalledSince ||
+        line?.times ||
+        (backlog && gate === backlog)
           ? {
               times: {
                 ...timing.times,
                 ...(line?.times ? { line: line.times } : {}),
+                ...(backlog && gate === backlog && backlogSince !== undefined
+                  ? {
+                      // i18n-exempt: crew_status, served only to the first mate's model
+                      gate: backlogWords(`since ${new Date(backlogSince).toISOString()}`),
+                    }
+                  : {}),
                 ...(stalledSince
                   ? { stalledSince: stalledSince.since, stalledWakes: stalledSince.wakes }
                   : {}),
