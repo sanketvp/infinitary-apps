@@ -28,7 +28,6 @@ import {
 } from "./inboxMigrations";
 import { addJobEnds, addJobStoppedByQuit } from "./jobEndsMigration";
 import { migrateAlwaysRoute } from "./migrateAlwaysRoute";
-import { addTaskStays } from "./taskStayMigration";
 import { migrateChanges } from "./migrateChanges";
 import { migrateGpt6Slots, migrateModelSlots } from "./migrateModelSlots";
 import { migrateOngoingWork } from "./migrateOngoingWork";
@@ -69,6 +68,7 @@ import {
 } from "./taskRecordMigrations";
 import { migrateTaskRecordRetirement } from "./taskRecordProjection";
 import { REPETITION_TABLES } from "./taskRepetitionStore";
+import { addTaskStays } from "./taskStayMigration";
 import { addTaskTimeTotals } from "./taskTimeMigration";
 import { migratePublishedViews } from "./views";
 
