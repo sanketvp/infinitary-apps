@@ -33,7 +33,6 @@ import {
   CAPTAIN_PART_REF,
   type CaptainPart,
   type CrewStop,
-  captainPartSchema,
   crewStopSchema,
   isUnstartedWork,
 } from "@shared/tasks";
@@ -564,13 +563,6 @@ export class TaskStarts {
       return { ok: true };
     });
     return run();
-  }
-
-  /** The newest captain outcome the first mate recorded on this task, with when. */
-  captainPartOf(id: string): (CaptainPart & { at: number }) | undefined {
-    const line = this.writer.events.latestForRef(id, "note", CAPTAIN_PART_REF);
-    const part = captainPartSchema.safeParse(line?.data?.captainPart);
-    return line && part.success ? { ...part.data, at: line.at } : undefined;
   }
 
   /**
