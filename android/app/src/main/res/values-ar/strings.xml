@@ -9879,7 +9879,7 @@
     <string name="taskBrowserStoppedIdle">أُوقف بعد 30 دقيقة دون استخدام</string>
     <string name="taskBrowserStoppedQuit">توقف عند إغلاق Infinitary</string>
     <string name="taskBrowserStoppedTaskClosed">أُوقف عند إغلاق المهمة</string>
-    <string name="taskCaptainPartActivity">طرح نائب القبطان سؤال هذه المهمة عليك في بطاقته: أنت وحدك من يستطيع الإجابة عنه.</string>
+    <string name="taskCaptainPartActivity">طرح نائب القبطان سؤال هذه المهمة عليك في بطاقة: أنت وحدك من يستطيع الإجابة عنه.</string>
     <string name="taskChecksRequiredNotReported">مطلوب، لم يُبلَّغ عنه</string>
     <string name="taskChecksWaitingForBatch">بانتظار دفعتها</string>
     <string name="taskFilesListen">استمع</string>

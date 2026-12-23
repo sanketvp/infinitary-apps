@@ -243470,35 +243470,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function taskCaptainPartActivity() {
     switch (currentLanguage()) {
       case "ar":
-        return `طرح نائب القبطان سؤال هذه المهمة عليك في بطاقته: أنت وحدك من يستطيع الإجابة عنه.`;
+        return `طرح نائب القبطان سؤال هذه المهمة عليك في بطاقة: أنت وحدك من يستطيع الإجابة عنه.`;
       case "de":
-        return `Dein erster Offizier hat dir die Frage dieser Aufgabe auf seiner eigenen Karte gestellt: Nur du kannst sie beantworten.`;
+        return `Dein erster Offizier hat dir die Frage dieser Aufgabe auf einer Karte gestellt: Nur du kannst sie beantworten.`;
       case "es":
-        return `Tu primer oficial te planteó la pregunta de esta tarea en su propia tarjeta: solo tú puedes responderla.`;
+        return `Tu primer oficial te planteó la pregunta de esta tarea en una tarjeta: solo tú puedes responderla.`;
       case "fr":
-        return `Votre second vous a posé la question de cette tâche sur sa propre carte : vous seul pouvez y répondre.`;
+        return `Votre second vous a posé la question de cette tâche sur une carte : vous seul pouvez y répondre.`;
       case "ja":
-        return `一等航海士がこのタスクの質問を自分のカードであなたに尋ねました。答えられるのはあなただけです。`;
+        return `一等航海士がこのタスクの質問をカードであなたに尋ねました。答えられるのはあなただけです。`;
       case "ko":
-        return `일등항해사가 이 작업의 질문을 자신의 카드로 물었어요. 답할 수 있는 사람은 당신뿐이에요.`;
+        return `일등항해사가 이 작업의 질문을 카드로 물었어요. 답할 수 있는 사람은 당신뿐이에요.`;
       case "pl":
-        return `Twój pierwszy oficer zadał ci pytanie tego zadania na swojej karcie: tylko ty możesz na nie odpowiedzieć.`;
+        return `Twój pierwszy oficer zadał ci pytanie tego zadania na karcie: tylko ty możesz na nie odpowiedzieć.`;
       case "pt-BR":
-        return `Seu imediato levou a pergunta desta tarefa a você no próprio cartão: só você pode respondê-la.`;
+        return `Seu imediato levou a pergunta desta tarefa a você em um cartão: só você pode respondê-la.`;
       case "ru":
-        return `Ваш старпом задал вам вопрос этой задачи на своей карточке: ответить на него можете только вы.`;
+        return `Ваш старпом задал вам вопрос этой задачи на карточке: ответить на него можете только вы.`;
       case "vi":
-        return `Thuyền phó của bạn đã hỏi bạn câu hỏi của tác vụ này trên thẻ của mình: chỉ bạn mới trả lời được.`;
+        return `Thuyền phó của bạn đã hỏi bạn câu hỏi của tác vụ này trên một thẻ: chỉ bạn mới trả lời được.`;
       case "zh-Hans":
-        return `你的大副已在它自己的卡片上向你提出这项任务的问题：只有你能回答。`;
+        return `你的大副已在一张卡片上向你提出这项任务的问题：只有你能回答。`;
       case "zh-Hant":
-        return `你的大副已在它自己的卡片上向你提出這項任務的問題：只有你能回答。`;
+        return `你的大副已在一張卡片上向你提出這項任務的問題：只有你能回答。`;
       case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé þûţ ţĥîš ţášķ'š ǫûéšţîöñ ţö ýöû öñ îţš öŵñ çáŕð: öñļý ýöû çáñ áñšŵéŕ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ƒîŕšţ ɱáţé þûţ ţĥîš ţášķ'š ǫûéšţîöñ ţö ýöû öñ á çáŕð: öñļý ýöû çáñ áñšŵéŕ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your first mate put this task's question to you on its own card: only you can answer it.‬`;
+        return `‮Your first mate put this task's question to you on a card: only you can answer it.‬`;
     }
-    return `Your first mate put this task's question to you on its own card: only you can answer it.`;
+    return `Your first mate put this task's question to you on a card: only you can answer it.`;
   }
   function taskChecksRequiredNotReported() {
     switch (currentLanguage()) {

@@ -888,7 +888,7 @@ export class TaskGraph {
    * The waits of open side-effect work that every closed done with nothing
    * merged (docs/task-graph.md, "A side-effect task"): there is nothing for
    * its outside action to tell, so it stays unstarted and the first mate
-   * hears once. Undefined for any other task, one with no waits, or one
+   * hears of it while the go is its own. Undefined for any other task, one with no waits, or one
    * still waiting on work that is not done.
    */
   nothingMerged(record: TaskRecord): TaskRecord[] | undefined {
@@ -903,7 +903,7 @@ export class TaskGraph {
 
   /**
    * Open, unheld, when-ready side-effect work whose every wait closed with
-   * nothing merged, each with those waits: the ready sweep's one wake each.
+   * nothing merged, each with those waits: the ready sweep's wake each.
    */
   listNothingMerged(): { record: TaskRecord; waits: TaskRecord[] }[] {
     return this.writer.store.listReady().flatMap((record) => {
@@ -912,7 +912,7 @@ export class TaskGraph {
     });
   }
 
-  /** Open, unheld, when-ready tag-moment work merged in more than one project: one wake each. */
+  /** Open, unheld, when-ready tag-moment work merged in more than one project: the ready sweep's wake each. */
   listMergedApart() {
     return this.writer.store.listReady().flatMap((record) => {
       const untagged = this.untaggedWaits(record);
@@ -1114,7 +1114,7 @@ export class TaskGraph {
 
   /**
    * Work the ready query would start but for an answered plan's parts, each
-   * with those plans: the ready sweep's one wake each, once the first mate
+   * with those plans: the ready sweep's wake each, once the first mate
    * has finished a turn on the plan's close.
    */
   listAwaitingPlanParts(): { record: TaskRecord; plans: TaskRecord[] }[] {

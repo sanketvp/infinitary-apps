@@ -9054,7 +9054,7 @@
     <string name="taskBrowserStoppedIdle">se detuvo tras 30 minutos sin uso</string>
     <string name="taskBrowserStoppedQuit">se detuvo al cerrarse Infinitary</string>
     <string name="taskBrowserStoppedTaskClosed">se detuvo al cerrarse la tarea</string>
-    <string name="taskCaptainPartActivity">Tu primer oficial te planteó la pregunta de esta tarea en su propia tarjeta: solo tú puedes responderla.</string>
+    <string name="taskCaptainPartActivity">Tu primer oficial te planteó la pregunta de esta tarea en una tarjeta: solo tú puedes responderla.</string>
     <string name="taskChecksRequiredNotReported">obligatoria, sin informar</string>
     <string name="taskChecksWaitingForBatch">esperando su lote</string>
     <string name="taskFilesListen">Escuchar</string>

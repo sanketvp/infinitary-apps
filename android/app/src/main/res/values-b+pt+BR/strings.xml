@@ -9054,7 +9054,7 @@
     <string name="taskBrowserStoppedIdle">parou após 30 minutos sem uso</string>
     <string name="taskBrowserStoppedQuit">parou quando o Infinitary foi fechado</string>
     <string name="taskBrowserStoppedTaskClosed">parou quando a tarefa foi encerrada</string>
-    <string name="taskCaptainPartActivity">Seu imediato levou a pergunta desta tarefa a você no próprio cartão: só você pode respondê-la.</string>
+    <string name="taskCaptainPartActivity">Seu imediato levou a pergunta desta tarefa a você em um cartão: só você pode respondê-la.</string>
     <string name="taskChecksRequiredNotReported">obrigatória, não relatada</string>
     <string name="taskChecksWaitingForBatch">aguardando seu lote</string>
     <string name="taskFilesListen">Ouvir</string>

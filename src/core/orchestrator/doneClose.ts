@@ -23,6 +23,7 @@ import { changeName, mergedInLine } from "./settleWords";
 import { type TaskClose, type TaskClosing, workspaceOf } from "./taskClose";
 import { dropWaiting, waitingGuidance } from "./waitingGuidance";
 import { waitingWords } from "./waitingWords";
+import { keptFor } from "./waitOwner";
 
 /** What a done close is asked to record (`settle_task` mode done). */
 export type DoneCloseInput = {
@@ -301,7 +302,12 @@ export class DoneClose {
     }
     // A gate the captain does not own is a wait with an owner of its own
     // (`gateOwnerWords`), never a decision of theirs.
-    const gate = passes("waits") ? undefined : gateOwnerWords(record);
+    const gate = passes("waits")
+      ? undefined
+      : gateOwnerWords(
+          record,
+          keptFor(record.id, (id) => this.host.cards.place?.(id)),
+        );
     if (gate?.owner === "other")
       return { ok: false, text: `${gate.text} ${seatWords(softHoldWords("waits", "firstmate"))}` };
     const unreported = passes("proof") ? undefined : this.unreported(record, why, dropping);
@@ -323,7 +329,10 @@ export class DoneClose {
     const cards = this.host.cards.snapshot().filter((card) => card.taskId === record.id);
     const asking = cards.find((card) => card.actions.length > 0);
     if (asking) return `its card "${asking.title}" still asks the captain.`;
-    const gate = gateOwnerWords(record);
+    const gate = gateOwnerWords(
+      record,
+      keptFor(record.id, (id) => this.host.cards.place?.(id)),
+    );
     if (gate?.owner === "captain") return gate.text;
     if (this.host.deliverableOf(record) !== "answer") return undefined;
     const startedFromItsCard =

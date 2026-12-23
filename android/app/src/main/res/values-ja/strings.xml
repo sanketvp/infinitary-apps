@@ -8504,7 +8504,7 @@
     <string name="taskBrowserStoppedIdle">30分間使われず停止しました</string>
     <string name="taskBrowserStoppedQuit">Infinitary の終了時に停止しました</string>
     <string name="taskBrowserStoppedTaskClosed">タスクの終了とともに停止しました</string>
-    <string name="taskCaptainPartActivity">一等航海士がこのタスクの質問を自分のカードであなたに尋ねました。答えられるのはあなただけです。</string>
+    <string name="taskCaptainPartActivity">一等航海士がこのタスクの質問をカードであなたに尋ねました。答えられるのはあなただけです。</string>
     <string name="taskChecksRequiredNotReported">必須、未報告</string>
     <string name="taskChecksWaitingForBatch">一括プルリクエスト待ち</string>
     <string name="taskFilesListen">聴く</string>

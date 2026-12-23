@@ -8779,7 +8779,7 @@
     <string name="taskBrowserStoppedIdle">nach 30 Minuten ohne Nutzung gestoppt</string>
     <string name="taskBrowserStoppedQuit">beim Beenden von Infinitary gestoppt</string>
     <string name="taskBrowserStoppedTaskClosed">beim Schließen der Aufgabe gestoppt</string>
-    <string name="taskCaptainPartActivity">Dein erster Offizier hat dir die Frage dieser Aufgabe auf seiner eigenen Karte gestellt: Nur du kannst sie beantworten.</string>
+    <string name="taskCaptainPartActivity">Dein erster Offizier hat dir die Frage dieser Aufgabe auf einer Karte gestellt: Nur du kannst sie beantworten.</string>
     <string name="taskChecksRequiredNotReported">erforderlich, nicht gemeldet</string>
     <string name="taskChecksWaitingForBatch">wartet auf sein Bündel</string>
     <string name="taskFilesListen">Anhören</string>

@@ -7155,7 +7155,7 @@
   {"said":{"m":"taskBrowserStoppedIdle"},"words":"stopped after 30 minutes unused"},
   {"said":{"m":"taskBrowserStoppedQuit"},"words":"stopped when Infinitary quit"},
   {"said":{"m":"taskBrowserStoppedTaskClosed"},"words":"stopped when the task closed"},
-  {"said":{"m":"taskCaptainPartActivity"},"words":"Your first mate put this task's question to you on its own card: only you can answer it."},
+  {"said":{"m":"taskCaptainPartActivity"},"words":"Your first mate put this task's question to you on a card: only you can answer it."},
   {"said":{"m":"taskChecksRequiredNotReported"},"words":"required, not reported"},
   {"said":{"m":"taskChecksWaitingForBatch"},"words":"waiting for its batch"},
   {"said":{"m":"taskFilesListen"},"words":"Listen"},

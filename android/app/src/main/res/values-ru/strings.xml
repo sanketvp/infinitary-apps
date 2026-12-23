@@ -9329,7 +9329,7 @@
     <string name="taskBrowserStoppedIdle">остановлен после 30 минут простоя</string>
     <string name="taskBrowserStoppedQuit">остановлен при выходе из Infinitary</string>
     <string name="taskBrowserStoppedTaskClosed">остановлен при закрытии задачи</string>
-    <string name="taskCaptainPartActivity">Ваш старпом задал вам вопрос этой задачи на своей карточке: ответить на него можете только вы.</string>
+    <string name="taskCaptainPartActivity">Ваш старпом задал вам вопрос этой задачи на карточке: ответить на него можете только вы.</string>
     <string name="taskChecksRequiredNotReported">обязательна, не сообщила</string>
     <string name="taskChecksWaitingForBatch">ждёт своего пакета</string>
     <string name="taskFilesListen">Слушать</string>
