@@ -10,11 +10,15 @@ extension PhoneJourney {
     /// INF-5005, the captain's answer to its review ("Translate the move card"): a move card the home saved in English
     /// reads its title, body and both buttons in the phone's language, live and after it was answered.
     /// INF-16922's goal: the app's own panels' titles read in the phone's language wherever the phone names a panel.
-    /// Data: the disposable home's join note, a move card its real projects wrote and a rule saved on its real core, which
-    /// opens the app's own Automation panel, the phone's own catalog words and iOS's own language names.
+    /// INF-16928's goal: the app's own panels' header buttons are named, and the cards they put up titled, in the phone's
+    /// language.
+    /// Data: the disposable home's join note, a move card its real projects wrote, a rule saved on its real core, which
+    /// opens the app's own Automation panel, and a batched project whose change waits in line, which opens the Batches
+    /// panel, the phone's own catalog words and iOS's own language names.
     /// Completion: each language's views pictured, the move card's title, opening sentence and buttons in that
     /// language's words as the home words them, live and, answered, opened again, the Automation panel's title on the
-    /// Panels tab as the home words it, the row naming that language, Arabic's back arrow at the right,
+    /// Panels tab, its Open button's name, the Batches panel's Show button's name and the title of the card that button
+    /// puts up as the home words them, the row naming that language, Arabic's back arrow at the right,
     /// every word on Appearance marked under Apple's surrounding pseudo-language and inside the screen when doubled,
     /// and the row's keys (down from Theme, then Return) bringing iOS Settings forward.
     func testLanguages() async throws {
@@ -24,6 +28,10 @@ extension PhoneJourney {
         let english = try XCTUnwrap((moveCard["en"] as? [String: Any])?["title"] as? String)
         let automationOn = try await home("panel-automation-on")
         let panelTitles = try XCTUnwrap(automationOn["titles"] as? [String: String])
+        let automationOpen = try XCTUnwrap(automationOn["open"] as? [String: String])
+        let batchesOn = try await home("panel-batches-seed")
+        let batchesShow = try XCTUnwrap(batchesOn["open"] as? [String: String])
+        let batchesCard = try XCTUnwrap(batchesOn["card"] as? [String: String])
         for tag in ["ar", "ja"] {
             try await relaunch(["-AppleLanguages", "(\(tag))", "-AppleLocale", tag.replacingOccurrences(of: "-", with: "_")])
             XCTAssertTrue(app.staticTexts["card-title"].waitForPresence(timeout: 20), app.debugDescription)
@@ -87,7 +95,21 @@ extension PhoneJourney {
             XCTAssertEqual(automation.label, try XCTUnwrap(panelTitles[tag]).uppercased(), "The Automation panel's title in \(tag)")
             let rule = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Morning summary")).firstMatch
             XCTAssertTrue(rule.waitForPresence(timeout: 60), app.debugDescription)
+            let show = app.buttons["panel-button-batches-panel-open"]
+            XCTAssertTrue(show.waitForPresence(timeout: 60), app.debugDescription)
             picture("language-\(tag)-panels")
+            // Each name is read before any is held to the home's words, so a wrong one still leaves the card's picture.
+            let named = (open: app.buttons["panel-button-automation-open"].label, show: show.label)
+            tapOnPhone(show, repeatDiscarded: false)
+            let card = app.otherElements["panel-card-batches-panel-details"]
+            XCTAssertTrue(card.waitForPresence(timeout: 20), app.debugDescription)
+            let cardTitle = app.staticTexts["panel-card-title"].label
+            picture("language-\(tag)-batches-card")
+            tapOnPhone(app.buttons["panel-card-hide"], repeatDiscarded: false)
+            XCTAssertTrue(card.waitForAbsence(timeout: 10), app.debugDescription)
+            XCTAssertEqual(named.open, try XCTUnwrap(automationOpen[tag]), "The Automation panel's Open button in \(tag)")
+            XCTAssertEqual(named.show, try XCTUnwrap(batchesShow[tag]), "The Batches panel's Show button in \(tag)")
+            XCTAssertEqual(cardTitle, try XCTUnwrap(batchesCard[tag]), "The title of the card the Batches button puts up in \(tag)")
             let language = try openAppearance()
             let name = Locale(identifier: tag).localizedString(forIdentifier: tag) ?? tag
             XCTAssertTrue(language.label.localizedCaseInsensitiveContains(name), "The Language row names \(name): \(language.label)")
@@ -103,6 +125,7 @@ extension PhoneJourney {
         }
 
         _ = try await home("panel-automation-off")
+        _ = try await home("panel-batches-remove")
 
         // Apple's pseudo-languages: every word the phone's own Swift writes comes from its string files, so each is
         // marked; doubled, every line still sits inside the screen.

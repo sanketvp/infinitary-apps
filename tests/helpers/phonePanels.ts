@@ -6,7 +6,11 @@ import type { Core } from "@core/index";
 import { openDatabase } from "@core/storage/db";
 import { seedTask } from "@core/tasks/seedTask";
 import { seedProject } from "@core/workspace/seedProject";
-import { APP_PANEL_TITLE_WORDS } from "@shared/appPanelWords";
+import {
+  APP_PANEL_TITLE_WORDS,
+  appPanelCardTitleWords,
+  appPanelHeaderWords,
+} from "@shared/appPanelWords";
 import { inLanguage } from "@shared/i18n/current";
 import { loadEveryLanguage } from "@shared/i18n/load";
 import { englishOf, said } from "@shared/i18n/said";
@@ -115,6 +119,15 @@ export const PHONE_RUNBOOK_PANEL_ID = `${PHONE_RUNBOOK_ID}-reading`;
 
 /** The saved rule the Automation panel lists on the phone. */
 export const PHONE_AUTOMATION_RULE = "Morning summary";
+
+/** The catalog languages the phone's languages part speaks: Arabic, right to left, and Japanese, another script. */
+const PHONE_LANGUAGES = ["ar", "ja"];
+
+/** The app's own words in each language the languages part speaks, as the window words them. */
+function inPhoneLanguages(words: (() => string) | undefined, what: string): Record<string, string> {
+  if (!words) throw new Error(`The app has no words for ${what}`);
+  return Object.fromEntries(PHONE_LANGUAGES.map((tag) => [tag, inLanguage(tag, words)]));
+}
 
 /**
  * INF-3830 piece 2's phone part: the computer's side of the Panels journey
@@ -338,7 +351,8 @@ export function phonePanelControls(
     /**
      * A saved automation rule, which opens the app's own Automation panel on the computer and so on the phone
      * (docs/automation.md, "The Automation panel"), saved through the action Settings → Automation saves with.
-     * Answers the panel's title in each language the languages part reads it in, as the window words it.
+     * Answers the panel's title and its Open button's name in each language the languages part reads them in, as the
+     * window words them.
      */
     async automationOn() {
       await library();
@@ -353,10 +367,14 @@ export function phonePanelControls(
         },
       ]);
       automationRule = rule.id;
-      const titles = Object.fromEntries(
-        ["ar", "ja"].map((tag) => [tag, inLanguage(tag, APP_PANEL_TITLE_WORDS.automation)]),
-      );
-      return { ok: true, titles };
+      return {
+        ok: true,
+        titles: inPhoneLanguages(APP_PANEL_TITLE_WORDS.automation, "the Automation panel's title"),
+        open: inPhoneLanguages(
+          appPanelHeaderWords("automation", "open"),
+          "the Automation panel's Open button",
+        ),
+      };
     },
     async automationOff() {
       if (automationRule) await core.dispatch("inf:automation:delete", [automationRule]);
@@ -413,9 +431,12 @@ export function phonePanelControls(
      * it there, with the Batches runbook on: the computer shows the app's own Batches panel, as a Mac window draws it
      * (tests/e2e/paired-window-settings.spec.ts seeds the same record). The project's row is written as a project
      * added before is, then the line through the registry's own writer, which the computer's reads hear.
+     * Answers, in each language the languages part reads them in, the name of the panel's button that shows the
+     * batches and the title of the card it puts up, as the window words them.
      */
     async batchesSeed() {
       await library();
+      await loadEveryLanguage();
       const repoDir = join(dirname(core.paths.personalWorkspaceDir), "meterlab");
       const git = (...args: string[]) =>
         execFileSync("git", ["-C", repoDir, ...args], { stdio: "pipe" });
@@ -495,7 +516,17 @@ export function phonePanelControls(
         leftOut: [],
       });
       await core.dispatch("inf:settings:runbooks:set", ["batches", true]);
-      return { ok: true };
+      return {
+        ok: true,
+        open: inPhoneLanguages(
+          appPanelHeaderWords("batches-panel", "open"),
+          "the Batches panel's Show button",
+        ),
+        card: inPhoneLanguages(
+          appPanelCardTitleWords("batches-panel", "details"),
+          "the Batches panel's card",
+        ),
+      };
     },
     /** The batched project's changes going in one by one and the Batches runbook off, so its panel leaves. */
     async batchesRemove() {

@@ -16,13 +16,15 @@ import java.util.regex.Pattern
  * language set as its own, right to left in Arabic, with Japanese for another script; a move card the home saved in
  * English reads its title, opening sentence and both buttons in the app's language, live and, once answered, opened
  * again as a past card; the app's own Automation panel's title reads in the app's language on the Panels tab (INF-16922's
- * goal); Settings → Appearance names that language and opens the system's language page, by touch and by
- * the keyboard; under a pseudo-language every word on Appearance comes from the catalog and fits the screen; and in
- * Arabic a plan's chart runs right to left.
+ * goal); the app's own panels' header buttons are named, and the card the Batches panel's button puts up is titled, in
+ * the app's language (INF-16928's goal); Settings → Appearance names that language and opens the system's language page,
+ * by touch and by the keyboard; under a pseudo-language every word on Appearance comes from the catalog and fits the
+ * screen; and in Arabic a plan's chart runs right to left.
  *
- * Data: the disposable home's join card, a move card its real projects wrote and a rule saved on its real core, which
- * opens the Automation panel, the app's own catalog words and Android's own language names. Completion: each language's
- * views pictured with the words the home words for it.
+ * Data: the disposable home's join card, a move card its real projects wrote, a rule saved on its real core, which opens
+ * the Automation panel, and a batched project whose change waits in line, which opens the Batches panel, the app's own
+ * catalog words and Android's own language names. Completion: each language's views pictured with the words the home
+ * words for it.
  */
 @RunWith(AndroidJUnit4::class)
 class LanguagesJourney : TalkJourney() {
@@ -32,9 +34,17 @@ class LanguagesJourney : TalkJourney() {
         launchJoined()
         val moveCard = home("move-card")
         val english = moveCard.getJSONObject("en").getString("title")
-        val panelTitles = home("panel-automation-on").getJSONObject("titles")
-        for (tag in listOf("ar", "ja")) speaks(tag, moveCard.getJSONObject(tag), english, panelTitles.getString(tag))
+        val automation = home("panel-automation-on")
+        val batches = home("panel-batches-seed")
+        for (tag in listOf("ar", "ja")) {
+            val panels = PanelWords(
+                title = automation.getJSONObject("titles").getString(tag), open = automation.getJSONObject("open").getString(tag),
+                show = batches.getJSONObject("open").getString(tag), card = batches.getJSONObject("card").getString(tag),
+            )
+            speaks(tag, moveCard.getJSONObject(tag), english, panels)
+        }
         home("panel-automation-off")
+        home("panel-batches-remove")
         pseudoLanguage()
         planChartRightToLeft()
         requireEveryFact()
@@ -67,7 +77,13 @@ class LanguagesJourney : TalkJourney() {
         requireSoon("The move card never came to the stage") { moveCardShown() }
     }
 
-    private fun speaks(tag: String, move: JSONObject, english: String, panelTitle: String) {
+    /**
+     * The app's own panels' words in one language as the home words them: the Automation panel's title and its Open
+     * button's name, the Batches panel's Show button's name and the title of the card that button puts up.
+     */
+    private data class PanelWords(val title: String, val open: String, val show: String, val card: String)
+
+    private fun speaks(tag: String, move: JSONObject, english: String, panels: PanelWords) {
         speak(tag)
         requireVisible(By.res("card-title"), "a card in $tag", 20_000)
         picture("language-$tag-cards")
@@ -119,10 +135,28 @@ class LanguagesJourney : TalkJourney() {
         tab("activity"); picture("language-$tag-activity")
         tab("panels")
         fact("The Automation panel's title in $tag") {
-            requireWords(By.res("panel-header-automation"), panelTitle.uppercase(), "The Automation panel's title", 20_000)
+            requireWords(By.res("panel-header-automation"), panels.title.uppercase(), "The Automation panel's title", 20_000)
         }
         requireSoon("The Automation panel draws the saved rule", 60_000) { pageParts().any { it.words.contains("Morning summary") } }
+        val show = By.res("panel-button-batches-panel-open")
+        requireVisible(show, "the Batches panel's Show button", 60_000)
         picture("language-$tag-panels")
+        fact("The Automation panel's Open button in $tag") {
+            val open = requireVisible(By.res("panel-button-automation-open"), "the Automation panel's Open button")
+            requireThat(open.contentDescription == panels.open, "The Open button is named \"${open.contentDescription}\", not \"${panels.open}\"")
+        }
+        fact("The Batches panel's Show button in $tag") {
+            val named = requireVisible(show, "the Batches panel's Show button").contentDescription
+            requireThat(named == panels.show, "The Show button is named \"$named\", not \"${panels.show}\"")
+        }
+        tap(show)
+        requireVisible(By.res("panel-card-batches-panel-details"), "the Batches card on Home", 20_000)
+        fact("The title of the card the Batches button puts up in $tag") {
+            requireWords(By.res("panel-card-title"), panels.card, "The Batches card's title")
+        }
+        picture("language-$tag-batches-card")
+        tap(By.res("panel-card-hide"))
+        requireThat(waitForGone(By.res("panel-card-batches-panel-details")), "The Batches card stayed after Hide")
         openAppearance()
         if (tag == "ar") {
             fact("Right to left, Back sits at the right") {
