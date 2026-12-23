@@ -315,6 +315,7 @@ export class ClaudeSessionRecord {
     try {
       return this.prefix.of(chain);
     } catch (caught) {
+      // i18n-exempt: a line in the app's log
       this.note(`the prompt's prefix could not be read: ${String(caught)}`);
       return null;
     }
