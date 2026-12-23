@@ -297,7 +297,7 @@ export class Calls {
       call.opened?.session.sendResult(moveId, moveRefusedResult(moved.refusal), true);
       return;
     }
-    this.show(call, moved.cardId ?? undefined);
+    if (call.cardId === undefined) this.show(call, moved.cardId ?? undefined);
     const title = call.cardId ? this.options.card(call.cardId)?.title : undefined;
     call.opened?.session.sendResult(moveId, movedResult(pending.move, title, moved.from), true);
   }
