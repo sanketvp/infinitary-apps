@@ -5168,6 +5168,11 @@ public enum PhoneMessages {
     public static func `settingsAutomationCard`(`title`: String) -> String { PhoneWords.format("settingsAutomationCard", [`title`]) }
     public static func `settingsAutomationClockHere`() -> String { PhoneWords.format("settingsAutomationClockHere", []) }
     public static func `settingsAutomationClockThere`(`where`: String) -> String { PhoneWords.format("settingsAutomationClockThere", [`where`]) }
+    public static func `settingsAutomationCost`() -> String { PhoneWords.format("settingsAutomationCost", []) }
+    public static func `settingsAutomationCostDay`(`count`: Int) -> String { PhoneWords.format("settingsAutomationCostDay", [`count`]) }
+    public static func `settingsAutomationCostOnce`() -> String { PhoneWords.format("settingsAutomationCostOnce", []) }
+    public static func `settingsAutomationCostWatch`(`count`: Int, `perHour`: String) -> String { PhoneWords.format("settingsAutomationCostWatch", [`count`, `perHour`]) }
+    public static func `settingsAutomationCostWeek`(`count`: Int) -> String { PhoneWords.format("settingsAutomationCostWeek", [`count`]) }
     public static func `settingsAutomationDateAndTime`() -> String { PhoneWords.format("settingsAutomationDateAndTime", []) }
     public static func `settingsAutomationDelete`() -> String { PhoneWords.format("settingsAutomationDelete", []) }
     public static func `settingsAutomationDeleteForGood`() -> String { PhoneWords.format("settingsAutomationDeleteForGood", []) }
@@ -13947,6 +13952,11 @@ extension PhoneWords {
         "settingsAutomationCard": ["title"],
         "settingsAutomationClockHere": [],
         "settingsAutomationClockThere": ["where"],
+        "settingsAutomationCost": [],
+        "settingsAutomationCostDay": ["count"],
+        "settingsAutomationCostOnce": [],
+        "settingsAutomationCostWatch": ["count", "perHour"],
+        "settingsAutomationCostWeek": ["count"],
         "settingsAutomationDateAndTime": [],
         "settingsAutomationDelete": [],
         "settingsAutomationDeleteForGood": [],
@@ -17771,6 +17781,9 @@ extension PhoneWords {
         "secretsRowsTitle": "count",
         "settingsAccountsCount": "count",
         "settingsAccountsWaiting": "count",
+        "settingsAutomationCostDay": "count",
+        "settingsAutomationCostWatch": "count",
+        "settingsAutomationCostWeek": "count",
         "settingsAutomationRunCatchingUpMissed": "count",
         "settingsAutomationRunEvents": "count",
         "settingsAutomationRunsEachTimeLooks": "count",

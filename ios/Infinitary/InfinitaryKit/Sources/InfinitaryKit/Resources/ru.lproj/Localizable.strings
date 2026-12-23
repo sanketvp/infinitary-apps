@@ -4953,6 +4953,8 @@
 "settingsAutomationCard" = "Карточка: %1$@";
 "settingsAutomationClockHere" = "Часы этого компьютера";
 "settingsAutomationClockThere" = "Часы компьютера %1$@";
+"settingsAutomationCost" = "Стоимость";
+"settingsAutomationCostOnce" = "Запускается один раз — это один ход старпома.";
 "settingsAutomationDateAndTime" = "Дата и время";
 "settingsAutomationDelete" = "Удалить";
 "settingsAutomationDeleteForGood" = "Удалить насовсем";

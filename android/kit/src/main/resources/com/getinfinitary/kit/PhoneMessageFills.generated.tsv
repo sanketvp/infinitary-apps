@@ -5162,6 +5162,11 @@ settingsAutomationCancelPaused
 settingsAutomationCard	title	
 settingsAutomationClockHere		
 settingsAutomationClockThere	where	
+settingsAutomationCost		
+settingsAutomationCostDay	count	count
+settingsAutomationCostOnce		
+settingsAutomationCostWatch	count,perHour	count
+settingsAutomationCostWeek	count	count
 settingsAutomationDateAndTime		
 settingsAutomationDelete		
 settingsAutomationDeleteForGood		

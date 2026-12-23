@@ -4953,6 +4953,8 @@
 "settingsAutomationCard" = "Tarjeta: %1$@";
 "settingsAutomationClockHere" = "El reloj de esta computadora";
 "settingsAutomationClockThere" = "El reloj de %1$@";
+"settingsAutomationCost" = "Costo";
+"settingsAutomationCostOnce" = "Se ejecuta una vez, como un turno de tu primer oficial.";
 "settingsAutomationDateAndTime" = "Fecha y hora";
 "settingsAutomationDelete" = "Eliminar";
 "settingsAutomationDeleteForGood" = "Eliminar para siempre";
