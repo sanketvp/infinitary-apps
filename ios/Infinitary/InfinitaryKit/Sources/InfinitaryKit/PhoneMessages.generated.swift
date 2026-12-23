@@ -5515,6 +5515,7 @@ public enum PhoneMessages {
     public static func `settingsDecisionsLastAnswerTokens`(`tokens`: String) -> String { PhoneWords.format("settingsDecisionsLastAnswerTokens", [`tokens`]) }
     public static func `settingsDecisionsLastAnswerUse`(`tokens`: String, `use`: String) -> String { PhoneWords.format("settingsDecisionsLastAnswerUse", [`tokens`, `use`]) }
     public static func `settingsDecisionsLineNative`(`model`: String, `vendor`: String) -> String { PhoneWords.format("settingsDecisionsLineNative", [`model`, `vendor`]) }
+    public static func `settingsDecisionsLiveVoiceKeyApart`() -> String { PhoneWords.format("settingsDecisionsLiveVoiceKeyApart", []) }
     public static func `settingsDecisionsModelCount`(`count`: Int) -> String { PhoneWords.format("settingsDecisionsModelCount", [`count`]) }
     public static func `settingsDecisionsModelPrice`(`model`: String, `price`: String) -> String { PhoneWords.format("settingsDecisionsModelPrice", [`model`, `price`]) }
     public static func `settingsDecisionsNativeAbout`(`vendor`: String) -> String { PhoneWords.format("settingsDecisionsNativeAbout", [`vendor`]) }
@@ -14273,6 +14274,7 @@ extension PhoneWords {
         "settingsDecisionsLastAnswerTokens": ["tokens"],
         "settingsDecisionsLastAnswerUse": ["tokens", "use"],
         "settingsDecisionsLineNative": ["model", "vendor"],
+        "settingsDecisionsLiveVoiceKeyApart": [],
         "settingsDecisionsModelCount": ["count"],
         "settingsDecisionsModelPrice": ["model", "price"],
         "settingsDecisionsNativeAbout": ["vendor"],
