@@ -71,6 +71,7 @@ import {
   remindUnfiledPlans,
   startApprovedPlan,
 } from "./planStarts";
+import { repeatedNotices, tell } from "./policyNotices";
 import { publicationRepo } from "./publicationRepo";
 import { removePurgedFolders } from "./purgedFolders";
 import { ReportIntake } from "./reportIntake";
@@ -950,7 +951,8 @@ export class CrewSupervisor {
         });
         const changes = event?.data?.changes as { policies?: unknown } | undefined;
         const edits = taskPolicyEditsSchema.safeParse(changes?.policies);
-        this.dropRepeatedPolicyNotices(record.id);
+        // Earlier versions queued a notice again at every start (#2559).
+        this.options.inbox.withdraw(repeatedNotices(this.options.inbox.allFor(record.id)));
         if (edits.success) this.policiesChanged(record.id, edits.data, undefined, "start");
       }
       // A stop between a click taking a card's asks and the next card coming
@@ -1295,27 +1297,6 @@ export class CrewSupervisor {
   }
 
   /**
-   * Earlier versions queued the same policy notice again at every start, and
-   * an idle task takes no turn for a notice alone, so the copies filled the
-   * rows one delivery reads and kept every later message from it (#2559).
-   * Only identical copies no turn has tried go, and the newest of each stays:
-   * a row a crash or a failure marked can be what holds its lane.
-   */
-  private dropRepeatedPolicyNotices(taskId: string): void {
-    const kept = new Set<string>();
-    const repeats: number[] = [];
-    for (const row of this.options.inbox.allFor(taskId).reverse()) {
-      if (row.facts?.kind !== "task-policies-changed") continue;
-      if (row.stuckAt !== null || row.escalatedAt !== null) continue;
-      if (row.attempts + row.failures + row.cuts + row.crashes > 0) continue;
-      const content = JSON.stringify(row.facts);
-      if (kept.has(content)) repeats.push(row.id);
-      else kept.add(content);
-    }
-    this.options.inbox.withdraw(repeats);
-  }
-
-  /**
    * Called after the atomic record edit; never dispatches or restarts work.
    * `at` "start" recovers an edit a quit cut short: its notice is queued only
    * when this revision's never was.
@@ -1344,8 +1325,8 @@ export class CrewSupervisor {
       },
     };
     const once = `task-policies:${policies.revision}`;
-    if (at === "edit" || !this.options.inbox.woken(taskId, once))
-      this.options.inbox.enqueueSteerOnce(taskId, { ...wake, once });
+    const telling = this.options.inbox.woken(taskId, once) ? "told" : "untold";
+    if (tell(telling, at).queue) this.options.inbox.enqueueSteerOnce(taskId, { ...wake, once });
     // A change that cancels unsent merges ends a merge waiting for the
     // turn's end, whose intent the edit cleared, and the task's other kept
     // approvals too, and its crewmate hears which (INF-2746).
