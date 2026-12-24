@@ -91,4 +91,20 @@ describe("policy notices at start", () => {
     expect(inbox.stuck(taskId)?.crashes).toBe(2);
     expect(supervisor.facts.deliverableRows(taskId, Date.now())).toEqual([]);
   });
+
+  it("keeps the copy that counts a provider's refusals after the task moved to another", async () => {
+    const { supervisor, inbox, taskId, start, notices } = await editedIdleTask();
+    supervisor.policiesChanged(taskId, { rigor: "reviewed" });
+    const [counted] = notices();
+    if (!counted) throw new Error("The edit queued no notice");
+    for (let n = 0; n < 2; n++) {
+      inbox.markDelivered([counted.id]);
+      inbox.releaseAfterProviderFailure([counted.id], { refusal: "refused" });
+    }
+    inbox.movedProvider(taskId);
+    expect(inbox.get(counted.id)?.refusals).toBe(2);
+    supervisor.policiesChanged(taskId, { rigor: "reviewed" });
+    await start();
+    expect(inbox.get(counted.id)?.refusals).toBe(2);
+  });
 });

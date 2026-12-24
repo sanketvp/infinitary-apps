@@ -4,7 +4,8 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { sweepRow, sweepStart, type Telling, tell } from "./policyNotices";
+import type { InboxRow } from "../storage/inboxStore";
+import { repeatedNotices, sweepRow, sweepStart, type Telling, tell } from "./policyNotices";
 
 /** Every list of up to `length` entries drawn from `from`. */
 function lists<T>(from: readonly T[], length: number): T[][] {
@@ -47,5 +48,31 @@ describe("sweeping a lane's repeated notices", () => {
         lane.flatMap((row, at) => (row === null || lane.indexOf(row) === at ? [at] : [])),
       );
     }
+  });
+
+  it("never takes a notice carrying any delivery mark", () => {
+    const untried = {
+      facts: { kind: "task-policies-changed" },
+      deliveredAt: null,
+      attempts: 0,
+      lastAttemptAt: null,
+      escalatedAt: null,
+      failures: 0,
+      failingSince: null,
+      nextAttemptAt: null,
+      cuts: 0,
+      refusals: 0,
+      stuckAt: null,
+      crashes: 0,
+      stuckCrashes: null,
+    };
+    const lane = (marks: object) =>
+      [
+        { ...untried, ...marks, id: 1 },
+        { ...untried, id: 2 },
+      ] as unknown as InboxRow[];
+    expect(repeatedNotices(lane({}))).toEqual([1]);
+    for (const mark of Object.keys(untried).filter((key) => key !== "facts"))
+      expect(repeatedNotices(lane({ [mark]: 1 })), mark).toEqual([]);
   });
 });

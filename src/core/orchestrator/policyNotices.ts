@@ -1,4 +1,5 @@
 import type { InboxRow } from "../storage/inboxStore";
+import type { WakeEnvelope } from "./wakes";
 
 /**
  * The two state machines behind a task's policy notices (#2559). An idle task
@@ -10,10 +11,7 @@ import type { InboxRow } from "../storage/inboxStore";
 export type Telling = "untold" | "told";
 
 /** An edit always tells; a start tells only what a quit kept from being told. */
-export function tell(
-  state: Telling,
-  event: "edit" | "start",
-): { queue: boolean; next: Telling } {
+export function tell(state: Telling, event: "edit" | "start"): { queue: boolean; next: Telling } {
   return { queue: event === "edit" || state === "untold", next: "told" };
 }
 
@@ -35,16 +33,31 @@ export function sweepRow(
   return { withdraw: false, next: new Set(kept).add(notice) };
 }
 
+/** Every delivery mark a row carries, as a row no turn has tried has it. */
+const UNTRIED = {
+  deliveredAt: null,
+  attempts: 0,
+  lastAttemptAt: null,
+  escalatedAt: null,
+  failures: 0,
+  failingSince: null,
+  nextAttemptAt: null,
+  cuts: 0,
+  refusals: 0,
+  stuckAt: null,
+  crashes: 0,
+  stuckCrashes: null,
+} satisfies Omit<InboxRow, keyof WakeEnvelope | "id" | "recipient" | "createdAt">;
+
 /**
  * The content of a policy notice no turn has tried, or null for any other
- * row. A notice a crash or a failure marked can be what holds its lane, so
- * the sweep leaves it.
+ * row. A notice carrying any mark can be what holds its lane or counts its
+ * refusals, so the sweep leaves it.
  */
 export function untriedNotice(row: InboxRow): string | null {
   if (row.facts?.kind !== "task-policies-changed") return null;
-  if (row.stuckAt !== null || row.escalatedAt !== null) return null;
-  if (row.attempts + row.failures + row.cuts + row.crashes > 0) return null;
-  return JSON.stringify(row.facts);
+  const marks = Object.entries(UNTRIED) as [keyof typeof UNTRIED, number | null][];
+  return marks.every(([mark, start]) => row[mark] === start) ? JSON.stringify(row.facts) : null;
 }
 
 /** The ids of a lane's repeated notices, its rows given oldest first. */
