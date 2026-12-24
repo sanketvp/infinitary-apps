@@ -77,4 +77,18 @@ describe("policy notices at start", () => {
     expect(notices().map((row) => row.id)).toEqual([newest]);
     expect(delivered()).toContain(message);
   });
+
+  it("keeps the copies that hold a lane after crashes, so nothing behind them starts a turn", async () => {
+    const { supervisor, inbox, taskId, start, notices } = await editedIdleTask();
+    supervisor.policiesChanged(taskId, { rigor: "reviewed" });
+    inbox.holdStuck(taskId, 2);
+    const held = notices().map((row) => row.id);
+    for (let n = 0; n < 3; n++) supervisor.policiesChanged(taskId, { rigor: "reviewed" });
+    const newest = notices().at(-1)?.id;
+    inbox.enqueue(taskId, "Use the new icons");
+    await start();
+    expect(notices().map((row) => row.id)).toEqual([...held, newest]);
+    expect(inbox.stuck(taskId)?.crashes).toBe(2);
+    expect(supervisor.facts.deliverableRows(taskId, Date.now())).toEqual([]);
+  });
 });

@@ -1298,13 +1298,16 @@ export class CrewSupervisor {
    * Earlier versions queued the same policy notice again at every start, and
    * an idle task takes no turn for a notice alone, so the copies filled the
    * rows one delivery reads and kept every later message from it (#2559).
-   * Only identical unread copies go; the newest of each stays.
+   * Only identical copies no turn has tried go, and the newest of each stays:
+   * a row a crash or a failure marked can be what holds its lane.
    */
   private dropRepeatedPolicyNotices(taskId: string): void {
     const kept = new Set<string>();
     const repeats: number[] = [];
     for (const row of this.options.inbox.allFor(taskId).reverse()) {
       if (row.facts?.kind !== "task-policies-changed") continue;
+      if (row.stuckAt !== null || row.escalatedAt !== null) continue;
+      if (row.attempts + row.failures + row.cuts + row.crashes > 0) continue;
       const content = JSON.stringify(row.facts);
       if (kept.has(content)) repeats.push(row.id);
       else kept.add(content);
