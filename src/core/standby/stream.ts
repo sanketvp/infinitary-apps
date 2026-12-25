@@ -152,6 +152,14 @@ type Follower = {
 const PIECE = PLACED_COPY_CHUNK_BYTES;
 
 /**
+ * The most a file may have added and still send only that, in one change, so
+ * no change leaves a copy part way through it: no more than one piece of a
+ * blob, so with a batch's other changes the order keeps the link under its
+ * `behind` limit (docs/connection.md, "Pacing and liveness").
+ */
+const GROWN_BYTES = PIECE;
+
+/**
  * How long after one look over the whole record ends the next begins,
  * beside the watch: a system may drop watch events under load, and a look
  * reads only each file's size and time, on the record's own thread.
@@ -1375,8 +1383,10 @@ export class StandbyStream {
       return this.wholeChange(follower, base, content.data, content.sha256);
     }
     const before = follower.sent.get(entry.path);
-    if (before && size > before.size && size - before.size <= PIECE / 2) {
-      const grown = await this.endings.grown(abs, before, size);
+    if (before && size > before.size && size - before.size <= GROWN_BYTES) {
+      // The start of a file that added a lot is read again: a long file sent
+      // whole each time falls further behind while it crosses.
+      const grown = await this.endings.grown(abs, before, size, size - before.size > PIECE / 2);
       if (grown) {
         sentNow.set(entry.path, grown.known);
         return {

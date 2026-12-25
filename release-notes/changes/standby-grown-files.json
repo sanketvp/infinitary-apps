@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "standby-grown-files",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Pull requests wait less on a computer catching up with a long conversation",
+      "body": "A computer that keeps a copy of Infinitary was sent a long, growing conversation whole whenever it fell behind, which could take minutes and hold up pull requests and merges. It now gets only what was added, up to 4 MB at a time; after a longer gap it still gets the whole conversation.",
+      "noPicture": "Nothing on screen changes; the copy simply catches up sooner.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

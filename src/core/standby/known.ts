@@ -113,13 +113,15 @@ export class Endings {
    * `size` long; null when it was written anew. Its remembered last bytes
    * must still be there. With no ending kept for `before`, the file's start
    * is read and hashed once more and must be `before` whole, so a file the
-   * home has not read since a full copy is still told by what it added. A
-   * file that cannot be read answers null too, and crosses whole or gone.
+   * home has not read since a full copy is still told by what it added;
+   * `wholeStart` asks for that check even when an ending is kept. A file that
+   * cannot be read answers null too, and crosses whole or gone.
    */
   async grown(
     abs: string,
     before: Known,
     size: number,
+    wholeStart = false,
   ): Promise<{ added: Buffer; known: Known } | null> {
     let handle: FileHandle;
     try {
@@ -128,7 +130,7 @@ export class Endings {
       return null;
     }
     try {
-      const kept = this.byHash.get(before.sha256);
+      const kept = wholeStart ? undefined : this.byHash.get(before.sha256);
       const ending = kept?.size === before.size ? kept : await endingRead(handle, before.size);
       if (ending.size !== before.size || ending.sha256 !== before.sha256) return null;
       const from = before.size - ending.tail.length;
