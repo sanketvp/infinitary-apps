@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { KeptInput } from "../session/session";
 
 /**
  * What one model context has read of the first mate's saved facts
@@ -11,7 +12,8 @@ import { createHash } from "node:crypto";
  * The model's view advances only on the backend's read witness
  * (`input_read`), never when an input is built or queued, so an unread
  * steer or a failed turn sends its changes again. Each read applies its
- * own changes in read order, which is how the model read them; a fold,
+ * own changes in read order, which is how the model read them. A fold that
+ * kept every input the view was read from keeps the view; any other fold,
  * a new session or anything else that leaves the view uncertain resets it,
  * and the next input is complete again.
  */
@@ -62,8 +64,8 @@ type Offer = { complete: boolean; view: View; changes: Map<string, Change>; onRe
 const OFFERS_KEPT = 32;
 
 // A complete context says once how a later one reads, so the per-turn "changes" line stays a
-// word (INF-10098); every context after a fold or a restart is complete again. Field-level
-// changes (INF-16819, part 3 of INF-16813's plan): a changed row carries only what changed.
+// word (INF-10098); a context after a restart, or a fold that dropped it, is complete again.
+// Field-level changes (INF-16819, part 3 of INF-16813's plan): a changed row carries only what changed.
 export const DELIVERY_COMPLETE =
   "complete: every saved section as it stands now; a section not listed is empty. A later context with delivery changes carries only what changed since the last context you read: a section, row or field not listed there is unchanged. A changed row carries its id fields and only its fields that changed, each replacing that field of the row you hold; a field given as an empty string is now empty; a row you have not read since this complete context comes whole. A time inside a crew row (reported_at, the since-times in line_wait and job, the time in check_back) is as of when that field's words last changed or the row came whole; crew_status reads it now. quota is sent again when an account's state changes, such as running out, coming back, a held reading or a reader offer; its percentages in between are as of when it was sent, and app_state with action refresh-usage reads current usage. removed names row ids no longer current; removed_sections names sections now empty.";
 export const DELIVERY_CHANGES = "changes";
@@ -71,6 +73,8 @@ export const DELIVERY_CHANGES = "changes";
 export class ContextDelivery {
   /** The model's view, undefined when the next input must be complete. */
   private view: View | undefined;
+  /** The inputs the view was read from, its complete one first; undefined for a read not named. */
+  private readFrom: Array<KeptInput | undefined> = [];
   private offers = new Map<string, Offer>();
   private expected = new Map<string, Offer[]>();
 
@@ -85,6 +89,18 @@ export class ContextDelivery {
    */
   reset(): void {
     this.view = undefined;
+    this.readFrom = [];
+  }
+
+  /**
+   * The conversation folded, and these inputs stand in it word for word. When they hold every
+   * input the view was read from, the model still holds that view, and a second complete context
+   * beside the first would only fill the conversation again; otherwise the view is forgotten.
+   */
+  fold(kept: readonly KeptInput[] = []): void {
+    const held = new Map(kept.map(({ entry, textSha256 }) => [entry, textSha256]));
+    if (!this.readFrom.every((input) => input && held.get(input.entry) === input.textSha256))
+      this.reset();
   }
 
   /**
@@ -197,14 +213,23 @@ export class ContextDelivery {
     }
   }
 
-  /** The backend read the input with this digest: the model now holds what it carried. */
-  read(textSha256: string): void {
+  /**
+   * The backend read the input with this digest: the model now holds what it carried. `entry`
+   * is the name a fold that keeps the input gives it (`fold`).
+   */
+  read(textSha256: string, entry?: string): void {
     const offers = this.expected.get(textSha256);
     if (!offers) return;
     this.expected.delete(textSha256);
+    const input = entry === undefined ? undefined : { entry, textSha256 };
     for (const offer of offers) {
-      if (offer.complete) this.view = cloneView(offer.view);
-      else if (this.view) applyChanges(this.view, offer.changes);
+      if (offer.complete) {
+        this.view = cloneView(offer.view);
+        this.readFrom = [input];
+      } else if (this.view) {
+        applyChanges(this.view, offer.changes);
+        this.readFrom.push(input);
+      }
       // A change read after a reset is not a view: the next input stays complete.
       offer.onRead?.();
     }

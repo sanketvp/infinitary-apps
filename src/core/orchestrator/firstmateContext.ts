@@ -45,6 +45,7 @@ import {
 import { captainLanguageFact } from "../prompts/captainLanguage";
 import { timeZoneFact } from "../prompts/timeZone";
 import type { SelfSourceFacts } from "../selfSource/resolve";
+import type { KeptInput } from "../session/session";
 import type { CardResolution } from "../storage/cardStore";
 import type { ProjectRecord } from "../storage/projectStore";
 import type { ScheduleRecord } from "../storage/scheduleStore";
@@ -128,6 +129,11 @@ function contextText(context: Record<string, unknown>): string {
  */
 export const FOLD_RECOVERY =
   "Your conversation was just folded into a summary, so this context is complete again. Before you continue, read open_work with index: one short row for every message of the captain's still open and every open card, as the app holds them now. Read a row whole by its ask or card before you act on it. Carry on from those, not from the summary alone. Reading reopens nothing and grants no permission.";
+
+/** The same, after a fold that kept the last complete context, so this one is only its changes. */
+export const FOLD_RECOVERY_KEPT =
+  // i18n-exempt: served to the model
+  "Your conversation was just folded into a summary, which kept your last complete context and every context you read after it: they all still stand, and this one carries only what changed since the last of them. Before you continue, read open_work with index: one short row for every message of the captain's still open and every open card, as the app holds them now. Read a row whole by its ask or card before you act on it. Carry on from those, not from the summary alone. Reading reopens nothing and grants no permission.";
 
 /**
  * A maybe-line for the on-screen card. The line carries its own caveat
@@ -273,11 +279,12 @@ export class FirstmateContext {
   ) {}
 
   /**
-   * The backend folded the conversation into a summary: the next input is
-   * complete and carries the recovery instruction until one is read.
+   * The backend folded the conversation into a summary: the next input
+   * carries the recovery instruction until one is read, and is complete
+   * unless the fold kept what the model had read (`ContextDelivery.fold`).
    */
-  noteFold(): void {
-    this.delivery.reset();
+  noteFold(kept?: readonly KeptInput[]): void {
+    this.delivery.fold(kept);
     this.folds += 1;
     this.foldRecovery = this.folds;
   }
@@ -314,7 +321,9 @@ export class FirstmateContext {
     const recovery = this.foldRecovery;
     const body = contextText({
       delivery: rendered.complete ? seatWords(DELIVERY_COMPLETE) : DELIVERY_CHANGES,
-      ...(recovery ? { recovery: seatWords(FOLD_RECOVERY) } : {}),
+      ...(recovery
+        ? { recovery: seatWords(rendered.complete ? FOLD_RECOVERY : FOLD_RECOVERY_KEPT) }
+        : {}),
       ...rendered.payload,
       ...parts.turn,
     });

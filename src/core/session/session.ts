@@ -416,6 +416,9 @@ export type BackgroundJobName = { id: string; command: string };
  * What a session tells its owner. Only the `FmEvent`s are ever broadcast;
  * the rest stay with the owner.
  */
+/** An input a fold kept, named as its `input_read` named it. */
+export type KeptInput = { entry: string; textSha256: string };
+
 export type SessionEvent =
   /** The backend replaced older context with a summary. Owner-only, never a feed event. */
   | {
@@ -428,6 +431,11 @@ export type SessionEvent =
        * A backend that cannot tell leaves it absent and says `unknown`.
        */
       turn?: "goes-on" | "unknown";
+      /**
+       * The inputs the fold kept beside its summary, each as its read named it (`input_read`) and
+       * with the digest of the text that stands. Absent when it kept none or the backend cannot say.
+       */
+      kept?: readonly KeptInput[];
     }
   | {
       type: "background_work_changed";

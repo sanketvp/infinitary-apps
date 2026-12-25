@@ -1,7 +1,7 @@
 import type { AgentEmote } from "@shared/emotes";
 import { PROGRESS_TOOL_NAMES } from "@shared/events";
 import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
-import type { SessionEvent } from "../session/session";
+import type { KeptInput, SessionEvent } from "../session/session";
 import type { AskCapture } from "./askCapture";
 import type { DecisionCapture, ServedInput } from "./decisionCapture";
 import { EmoteMarkReader, withoutEmoteMarks, wordsSoFar } from "./emoteMarks";
@@ -65,11 +65,11 @@ export class FirstmateSessionEvents {
 
   onSessionEvent(event: SessionEvent): void {
     if (event.type === "context_compacted") {
-      this.afterFold(event.turn);
+      this.afterFold(event.turn, event.kept);
       return;
     }
     if (event.type === "input_read") {
-      this.host.context.delivery.read(event.textSha256);
+      this.host.context.delivery.read(event.textSha256, event.entry);
       const index = this.host.turn.pendingReads.findIndex(
         (input) => input.sha === event.textSha256,
       );
@@ -223,12 +223,16 @@ export class FirstmateSessionEvents {
   /**
    * The backend folded the conversation into a summary (INF-1712): what the
    * model read of the saved facts may be gone, so the next input is
-   * complete and tells it to re-read the open messages and cards. Inside a
-   * running turn that input is steered in at once, so the turn does not go
-   * on from the summary alone; an unread steer leaves it for the next input.
+   * complete, unless the fold kept what it read, and tells it to re-read
+   * the open messages and cards. Inside a running turn that input is steered
+   * in at once, so the turn does not go on from the summary alone; an unread
+   * steer leaves it for the next input.
    */
-  private afterFold(turn: "goes-on" | "unknown" | undefined): void {
-    this.host.context.noteFold();
+  private afterFold(
+    turn: "goes-on" | "unknown" | undefined,
+    kept: readonly KeptInput[] | undefined,
+  ): void {
+    this.host.context.noteFold(kept);
     const session = this.host.seat.session;
     if (!this.host.running() || !session) return;
     // A fold after the turn's last request, with its input read, is the

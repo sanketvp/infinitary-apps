@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fold-kept-context",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Your first mate on Claude no longer stops after summarizing a long conversation",
+      "body": "With many tasks open, your first mate on Claude could summarize its conversation several times in a row and then stop with \"the conversation grew too long for the model\". Each summary could keep the full list of your work, and the app then sent that list again, filling the conversation at once. When a summary keeps the list, your first mate now hears only what changed since.",
+      "noPicture": "This changes what the first mate is told after a summary, not how any view looks.",
+      "noDocsSite": "No docs site page describes what the first mate is sent after a summary.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -17,6 +17,7 @@ import {
 import { projectSkillFolders } from "../session/projectResources";
 import {
   type ContractStamp,
+  type KeptInput,
   type ModelSession,
   type SafeStopOptions,
   type SafeStopOutcome,
@@ -80,7 +81,7 @@ import {
   CLAUDE_STEER_PRIORITY,
   claudeSessionOptions,
 } from "./claudeSessionOptions";
-import { ClaudeSessionRecord, type Pushed, sha256 } from "./claudeSessionRecord";
+import { ClaudeSessionRecord, type Pushed, type RecentInputs, sha256 } from "./claudeSessionRecord";
 import { folderToRestore, lastRecordedFolder, shellFolderRestore } from "./claudeShellFolder";
 import { acquireSessionLease } from "./claudeStoreLease";
 import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
@@ -230,6 +231,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   private served: Pushed[] | undefined;
   /** The inputs of the turn that settled last, whose acknowledgements can still arrive. */
   private settled: Pushed[] = [];
+  /** The inputs the transcript held as the fold being applied was heard. */
+  private recentInputs: RecentInputs | undefined;
   /** The session this one started over from, until the owner takes it. */
   private renewal: SessionRenewal | undefined;
   /** The client took a prompt under the current id: a reattach resumes it. */
@@ -1056,6 +1059,16 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       : result;
   }
 
+  /** A seat's fold is judged by what the transcript holds, read off the main thread. */
+  protected override beforeApply(message: unknown): Promise<void> | undefined {
+    const record = message as { type?: unknown; subtype?: unknown } | null;
+    if (record?.type !== "system" || record.subtype !== "compact_boundary") return undefined;
+    if (this.spec.builtins === "coding") return undefined;
+    return this.record.recentInputs(this.id).then((inputs) => {
+      this.recentInputs = inputs;
+    });
+  }
+
   protected observe(message: unknown, result: ClaudeNormalizeResult): void {
     this.calls.observe(message, this.answering ?? this.asked);
     const record = message as {
@@ -1065,6 +1078,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       state?: unknown;
       status?: unknown;
       compact_result?: unknown;
+      compact_metadata?: { preserved_messages?: { uuids?: unknown } };
       permissionMode?: unknown;
       isReplay?: unknown;
       uuid?: unknown;
@@ -1099,7 +1113,12 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       }
       // Claude's client folds between its own requests; whether more follow
       // is not said.
-      this.emit({ type: "context_compacted", turn: "unknown" });
+      const kept = this.keptInputs(record.compact_metadata?.preserved_messages?.uuids);
+      this.emit({
+        type: "context_compacted",
+        turn: "unknown",
+        ...(kept.length > 0 ? { kept } : {}),
+      });
     }
     if (this.spec.builtins === "coding" && result.backgroundJobs !== undefined) {
       this.emit({
@@ -1366,6 +1385,29 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     if (prompt) this.settle();
   }
 
+  /**
+   * The inputs a fold kept whole, as their reads named them. An input the transcript already holds
+   * was read before the boundary even when its acknowledgement is still to come, so it is
+   * acknowledged first: its owner judges the fold knowing of it. Only a seat's owner asks
+   * (`beforeApply`); what a crewmate is told after a fold does not depend on it.
+   */
+  private keptInputs(rows: unknown): KeptInput[] {
+    const inputs = this.recentInputs;
+    this.recentInputs = undefined;
+    if (!inputs || !Array.isArray(rows) || rows.length === 0) return [];
+    const joined = this.joinedInput?.input;
+    const pushed = [
+      ...this.settled,
+      ...(this.turn.kind === "starting" ? [] : this.turn.pushed),
+      ...(joined ? [joined] : []),
+    ];
+    for (const input of pushed) if (inputs.has(input.uuid)) this.acknowledge(input);
+    const kept = new Set<unknown>(rows);
+    return [...inputs]
+      .filter(([, input]) => kept.has(input.row))
+      .map(([uuid, { textSha256 }]) => ({ entry: entryOf(uuid), textSha256 }));
+  }
+
   private acknowledge(input: Pushed): void {
     if (input.acked) return;
     input.acked = true;
@@ -1373,7 +1415,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     this.emit({
       type: "input_read",
       textSha256: sha256(input.text),
-      entry: `id:${input.uuid}`,
+      entry: entryOf(input.uuid),
       ...(input.order ? { order: input.order } : {}),
     });
   }
@@ -1501,4 +1543,9 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
 /** A stopped turn's typed reason: the client's policy withheld the mode its work needs. */
 function withheldFields(withheld: "policy" | undefined): { bypassWithheld?: true } {
   return withheld ? { bypassWithheld: true } : {};
+}
+
+/** How a read, and a fold that keeps it, name an input's entry in the session record. */
+function entryOf(uuid: string): string {
+  return `id:${uuid}`;
 }

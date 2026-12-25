@@ -65,7 +65,6 @@ function keptCopy(fill: (userData: string) => void) {
       views = next;
     },
     log: () => {},
-    watchApart: false,
   });
   opened.push(() => s.dispose());
   const inSync = () =>

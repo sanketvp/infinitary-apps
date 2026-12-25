@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { open } from "node:fs/promises";
 import type { ServedMessage, ServedState } from "../orchestrator/seat";
 import type { SessionClock } from "../session/bounds";
 import type { PersonalResourceDigests } from "../session/personalResources";
@@ -21,6 +22,15 @@ export type Pushed = {
   /** The order its owner gave it, which its read names (`input_read`). */
   order?: string;
 };
+
+/** An input as the client's transcript holds it: its row's own uuid and what its text is. */
+type RecentInput = { row: string; textSha256: string };
+/** Those inputs by the uuid each was pushed under. */
+export type RecentInputs = ReadonlyMap<string, RecentInput>;
+
+/** What a fold keeps stands at most 1.7 MB before its boundary (measured over 114 folds). */
+const RECENT_BYTES = 4 * 1024 * 1024;
+const INPUT_ROW = /"type":"(?:user|queued_command)"/;
 
 type ContractRecord = Extract<SessionSidecarRecord, { kind: "contract" }>;
 
@@ -261,6 +271,44 @@ export class ClaudeSessionRecord {
     );
   }
 
+  /**
+   * The inputs whose rows stand near the end of the client's own transcript, by the uuid each was
+   * pushed under: a prompt's row carries that uuid itself, a folded steer's names it as its source.
+   * Only the file's last bytes are read, so a long conversation costs what a short one does; an
+   * input before them, or one that is more than plain text, is left out.
+   */
+  async recentInputs(sessionId: string): Promise<RecentInputs> {
+    const inputs = new Map<string, RecentInput>();
+    try {
+      const path = this.clientTranscript(sessionId);
+      if (!path) return inputs;
+      for (const line of await lastLines(path, RECENT_BYTES)) {
+        // A tool's result is a user row too, and most of the file.
+        if (!INPUT_ROW.test(line) || line.includes('"tool_use_id":')) continue;
+        const entry = parsedRow(line);
+        if (typeof entry?.uuid !== "string") continue;
+        const { uuid } = entry;
+        const steer = entry.attachment as
+          | { type?: unknown; source_uuid?: unknown; prompt?: unknown }
+          | undefined;
+        if (entry.type === "user") {
+          const said = (entry.message as { content?: unknown } | undefined)?.content;
+          if (typeof said === "string") inputs.set(uuid, { row: uuid, textSha256: sha256(said) });
+        } else if (
+          entry.type === "attachment" &&
+          steer?.type === "queued_command" &&
+          typeof steer.source_uuid === "string" &&
+          typeof steer.prompt === "string"
+        )
+          inputs.set(steer.source_uuid, { row: uuid, textSha256: sha256(steer.prompt) });
+      }
+    } catch (caught) {
+      // i18n-exempt: a log line
+      this.note(`the client's recent inputs could not be read: ${String(caught)}`);
+    }
+    return inputs;
+  }
+
   async hasRecordedInput(sessionId: string, uuid: string): Promise<boolean> {
     try {
       await this.bringUp(sessionId);
@@ -408,4 +456,29 @@ function toolsChanged(
     names.length !== Object.keys(recorded).length ||
     names.some((name) => recorded[name] !== current[name])
   );
+}
+
+/** A file's complete lines within its last `bytes`. */
+async function lastLines(path: string, bytes: number): Promise<string[]> {
+  const file = await open(path, "r");
+  try {
+    const { size } = await file.stat();
+    const start = Math.max(0, size - bytes);
+    const buffer = Buffer.alloc(size - start);
+    const { bytesRead } = await file.read(buffer, 0, buffer.length, start);
+    const read = buffer.subarray(0, bytesRead);
+    const from = start === 0 ? 0 : read.indexOf(0x0a) + 1;
+    if (start > 0 && from === 0) return [];
+    return read.toString("utf8", from, read.lastIndexOf(0x0a) + 1).split("\n");
+  } finally {
+    await file.close();
+  }
+}
+
+function parsedRow(line: string): SessionRecordEntry | undefined {
+  try {
+    return JSON.parse(line) as SessionRecordEntry;
+  } catch {
+    return undefined;
+  }
 }

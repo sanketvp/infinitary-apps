@@ -292,6 +292,8 @@ export abstract class ClaudeQueryCore<E extends { type: string }> {
   protected async pumpQuery(query: AsyncIterable<unknown>, exit?: ClaudeClientExit): Promise<void> {
     try {
       for await (const message of query) {
+        const ready = this.beforeApply(message);
+        if (ready) await ready;
         this.apply(message);
       }
     } catch (caught) {
@@ -301,6 +303,11 @@ export abstract class ClaudeQueryCore<E extends { type: string }> {
       if (running) await running;
       this.streamEnded(query);
     }
+  }
+
+  /** What a message needs read before it is applied; the ones after it wait. */
+  protected beforeApply(_message: unknown): Promise<void> | undefined {
+    return undefined;
   }
 
   protected apply(message: unknown): void {
