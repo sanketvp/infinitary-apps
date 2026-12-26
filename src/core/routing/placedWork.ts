@@ -112,6 +112,23 @@ type Evaluation = {
   expected: Map<string, number | undefined>;
 };
 
+/**
+ * Each task's newest route, found once per task before any row is read. Asking
+ * for the newest again at every route of a task costs the square of that
+ * task's routes: one task routed 6,800 times made the read take seconds, long
+ * enough that what each computer had said was too old to place work by.
+ */
+// i18n-exempt: SQL, never shown to a person
+export const PLACED_WORK_SQL = `SELECT t.id,
+      COALESCE(x.account_id, json_extract(d.facts_json, '$.accountId')) AS account, x.device_id AS device,
+      d.provider, d.model, COALESCE(d.served, d.bucket) AS level, d.at,
+      t.closed_at AS closed, t.status
+      FROM (SELECT MAX(id) AS id FROM decisions WHERE kind = 'routing' GROUP BY task_id) newest
+      CROSS JOIN decisions d ON d.id = newest.id
+      JOIN tasks t ON t.id = d.task_id
+      LEFT JOIN task_execution x ON x.task_id = t.id
+      WHERE d.model IS NOT NULL`;
+
 /** INF-443: prices are learned locally; only ranking, never the meter, is adjusted. */
 export class PlacedWorkScores {
   private readonly readings = new Map<string, Reading>();
@@ -225,16 +242,7 @@ export class PlacedWorkScores {
 
   /** Read the newest committed route, including an Automatic start not yet attached. */
   private work(): Work[] {
-    return prepared(
-      this.db,
-      `SELECT t.id, COALESCE(x.account_id, json_extract(d.facts_json, '$.accountId')) AS account, x.device_id AS device,
-      d.provider, d.model, COALESCE(d.served, d.bucket) AS level, d.at,
-      t.closed_at AS closed, t.status
-      FROM tasks t JOIN decisions d ON d.task_id = t.id AND d.kind = 'routing'
-      LEFT JOIN task_execution x ON x.task_id = t.id
-      WHERE d.id = (SELECT MAX(n.id) FROM decisions n WHERE n.task_id = t.id AND n.kind = 'routing')
-      AND d.model IS NOT NULL`,
-    ).all() as Work[];
+    return prepared(this.db, PLACED_WORK_SQL).all() as Work[];
   }
 
   private finished(now: number): Sample[] {
