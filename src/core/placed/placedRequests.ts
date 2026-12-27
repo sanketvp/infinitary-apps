@@ -303,16 +303,13 @@ export class PlacedRequests {
         // A continuation still needs its final tail, even when its client exited.
         if (type !== "continuation_ended") placed.record.cancelLive();
       }
-      if (type === "tool_observation" && placed.observationsLost)
+      if (type === "tool_observation" && placed.resumeObservations)
         this.options.tasks.resumeObservations(placed.task, event.stream, event.sequence);
       await session.take(event);
       placed.through = record.seq;
       if (placed.placeFrom === "count") placed.ledger.keepCounted(false);
       placed.placeFrom = "events";
-      if (type === "tool_observation" && placed.observationsLost) {
-        placed.observationsLost = false;
-        placed.ledger.keepObservationsLost(false);
-      }
+      if (type === "tool_observation") placed.resumeObservations = false;
       await this.reach.settleSaid(placed);
       if (type === "turn_ended" || type === "continuation_ended") this.reach.reopenIfOwed(placed);
       if (

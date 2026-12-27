@@ -1180,8 +1180,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     placed.replays = [];
     placed.openCalls.clear();
     placed.endedCalls.clear();
-    placed.observationsLost = true;
-    placed.ledger.keepObservationsLost(true);
+    placed.resumeObservations = true;
     placed.ledger.keepPlace(through, through);
     this.log(
       // i18n-exempt: a line of this Mac's log, read by developers, never shown in the window

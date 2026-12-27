@@ -173,26 +173,6 @@ export class PlacedLedger {
     return existsSync(join(this.dir, "counted"));
   }
 
-  /**
-   * Marks, or clears, that the completions counted before the place was
-   * taken up from that computer's count were lost (`PlacedSessions.takeCount`):
-   * kept across this Mac's restarts until the next completion is taken.
-   */
-  keepObservationsLost(lost: boolean): void {
-    const file = join(this.dir, "observations-lost");
-    if (!lost) {
-      rmSync(file, { force: true });
-      return;
-    }
-    mkdirSync(this.dir, { recursive: true });
-    writeFileSync(file, "");
-  }
-
-  /** Whether completions were lost before the next one taken (`keepObservationsLost`). */
-  observationsLost(): boolean {
-    return existsSync(join(this.dir, "observations-lost"));
-  }
-
   /** A confirmed fresh shell sent without a browser; invalidated before dispatch can replace its grant. */
   keepBrowserlessGrant(device: string | undefined): void {
     const file = join(this.dir, "browserless-grant");
