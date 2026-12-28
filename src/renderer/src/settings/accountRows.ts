@@ -206,20 +206,22 @@ function runwayVerdict(
   return undefined;
 }
 
-const WEEK_MS = 7 * 24 * 60 * 60_000;
+const DAY_MS = 24 * 60 * 60_000;
 
 /**
  * When a window resets, such as "resets Thu 5:00 PM EST": the weekday and
  * time in the time zone of the device drawing the row, whichever computer
- * read the allowance, with the zone named. A week or more away it names the
- * date too, since the weekday alone would read as an earlier day.
+ * read the allowance, with the zone named. A week or more away, or on today's
+ * weekday next week, it names the date too, since the weekday alone would
+ * read as an earlier day.
  */
 export function resetTimeWords(resetsAtMs: number, now: number, timeZone?: string): string {
-  const day = formatDate(resetsAtMs, {
-    timeZone,
-    weekday: "short",
-    ...(resetsAtMs - now >= WEEK_MS ? { month: "short", day: "numeric" } : {}),
-  });
+  const weekday = (at: number) => formatDate(at, { timeZone, weekday: "short" });
+  const away = resetsAtMs - now;
+  const dated = away >= 7 * DAY_MS || (away > 2 * DAY_MS && weekday(resetsAtMs) === weekday(now));
+  const day = dated
+    ? formatDate(resetsAtMs, { timeZone, weekday: "short", month: "short", day: "numeric" })
+    : weekday(resetsAtMs);
   const time = formatTime(resetsAtMs, {
     timeZone,
     hour: "numeric",
@@ -234,7 +236,7 @@ export function resetTimeWords(resetsAtMs: number, now: number, timeZone?: strin
  * nothing. Nearly empty is what the tab already draws as danger: a verdict
  * that runs out before the reset, or a meter at or below its danger
  * boundary. With several windows empty, the scope serves again only at the
- * last of their resets, so an unknown one leaves the time unsaid.
+ * last of their resets, so an unknown or past one leaves the time unsaid.
  */
 function limitingResetMs(
   scope: ScopeSignals,
@@ -251,12 +253,15 @@ function limitingResetMs(
   } else if (left !== undefined && left <= CREW_NEAR_FLOOR_PERCENT) {
     limiting = bounds.filter((window) => window.id === scope.limitingWindowId);
   }
-  if (limiting.length === 0) return undefined;
-  const at = Math.max(...limiting.map((window) => window.resetsAtMs ?? Number.NaN));
-  return at > now ? at : undefined;
+  const resets = limiting.map((window) => window.resetsAtMs ?? 0);
+  return resets.length > 0 && resets.every((at) => at > now) ? Math.max(...resets) : undefined;
 }
 
-/** A scope's verdict, with its limiting window's reset once it is empty or nearly so. */
+/**
+ * A scope's verdict, with its limiting window's reset once it is empty or
+ * nearly so. A nearly empty window with no cycle length, such as OpenCode
+ * Go's monthly one, has no pace to forecast from, so its reset stands alone.
+ */
 function scopeVerdict(
   scope: ScopeSignals,
   windows: readonly QuotaWindowView[],
@@ -264,9 +269,12 @@ function scopeVerdict(
   allModels: boolean,
 ): Verdict | undefined {
   const verdict = runwayVerdict(scope.runway, now, allModels);
-  const resetsAt = verdict && limitingResetMs(scope, windows, now);
-  if (!verdict || resetsAt === undefined) return verdict;
-  return { ...verdict, text: `${verdict.text} · ${resetTimeWords(resetsAt, now)}` };
+  const resetsAt = limitingResetMs(scope, windows, now);
+  if (resetsAt === undefined) return verdict;
+  const resets = resetTimeWords(resetsAt, now);
+  return verdict
+    ? { ...verdict, text: `${verdict.text} · ${resets}` }
+    : { text: resets, tone: "danger" };
 }
 
 /**

@@ -518,7 +518,11 @@ describe("Subscriptions rowView: scope forecasts", () => {
       for (const percentRemaining of [90, 10]) {
         const readable = { ...modelWindow, percentRemaining };
         expect(view([missing, readable]).verdict).toBeUndefined();
-        expect(view([missing, { ...readable, id: "weekly" }]).verdict).toBeUndefined();
+        // A nearly empty bound may name its own reset once every percent is read, but never a forecast.
+        const nearlyEmpty = percentRemaining === 10 && missing.percentRemaining !== undefined;
+        expect(view([missing, { ...readable, id: "weekly" }]).verdict).toEqual(
+          nearlyEmpty ? { text: resets, tone: "danger" } : undefined,
+        );
       }
     }
   });
@@ -614,6 +618,18 @@ describe("Subscriptions rowView: when an empty or nearly empty row resets", () =
     );
   });
 
+  it("says the reset alone when a nearly empty window has no pace to forecast from", () => {
+    vi.stubEnv("TZ", "America/New_York");
+    const monthly = { id: "monthly", label: "monthly", resetsAtMs: thursday };
+    const said = row([{ ...monthly, percentRemaining: 8 }]).verdict;
+    expect({ ...said, text: plain(said?.text) }).toEqual({
+      text: "resets Thu 5:00 PM EST",
+      tone: "danger",
+    });
+    expect(verdict([{ ...monthly, percentRemaining: 11 }])).toBeUndefined();
+    expect(verdict([{ ...monthly, percentRemaining: 8, resetsAtMs: undefined }])).toBeUndefined();
+  });
+
   it("names the last reset when several windows are empty", () => {
     vi.stubEnv("TZ", "America/New_York");
     const session = {
@@ -629,6 +645,8 @@ describe("Subscriptions rowView: when an empty or nearly empty row resets", () =
       [spent, session],
     ])
       expect(verdict(windows)).toBe("empty now · resets Thu 5:00 PM EST");
+    // A reset already past says nothing of the next one, so the session's alone would be too early.
+    expect(verdict([session, { ...spent, resetsAtMs: now - hour }])).toBe("empty now");
     // The weekly reset is unknown, so the session's alone would say too early a time.
     expect(verdict([session, { id: "weekly", label: "weekly", percentRemaining: 0 }])).toBe(
       "empty now",
@@ -677,9 +695,19 @@ describe("Subscriptions rowView: when an empty or nearly empty row resets", () =
     expect(words(Date.UTC(2027, 2, 15, 21), march, "America/New_York")).toBe(
       "resets Mon 5:00 PM EDT",
     );
-    expect(words(thursday, thursday - 7 * 24 * hour + 1, "America/New_York")).toBe(
+    expect(words(thursday, thursday - 6 * 24 * hour, "America/New_York")).toBe(
       "resets Thu 5:00 PM EST",
     );
+    // Less than seven days of hours away, yet on this weekday next week.
+    expect(words(thursday, thursday - 7 * 24 * hour + hour, "America/New_York")).toBe(
+      "resets Thu, Dec 31 5:00 PM EST",
+    );
+    // The same across the spring clock change: 167.5 hours.
+    expect(
+      words(Date.UTC(2027, 2, 20, 21), Date.UTC(2027, 2, 13, 21, 30), "America/New_York"),
+    ).toBe("resets Sat, Mar 20 5:00 PM EDT");
+    // Later today stays short.
+    expect(words(thursday, thursday - 2 * hour, "America/New_York")).toBe("resets Thu 5:00 PM EST");
     expect(words(thursday, thursday - 7 * 24 * hour, "America/New_York")).toBe(
       "resets Thu, Dec 31 5:00 PM EST",
     );
