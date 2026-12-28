@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "subscription-reset-time",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "AI subscriptions say when a nearly empty allowance resets",
+      "body": "A subscription that is empty or close to empty now names when its limiting allowance resets, such as \"empty in 20h 56m · resets Thu 5:00 PM EST\". The time follows the time zone of the computer or phone you are looking at, even for a subscription read on another computer.",
+      "noPicture": "The only change is a few words at the end of a line that already shows, and the note quotes them.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
