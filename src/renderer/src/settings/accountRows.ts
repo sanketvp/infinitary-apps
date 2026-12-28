@@ -206,7 +206,10 @@ function runwayVerdict(
   return undefined;
 }
 
-const DAY_MS = 24 * 60 * 60_000;
+const HOUR_MS = 60 * 60_000;
+const DAY_MS = 24 * HOUR_MS;
+/** Seven days on the clock, an hour short when the clocks go forward between. */
+const CLOCK_WEEK_MS = 7 * DAY_MS - HOUR_MS;
 
 /**
  * When a window resets, such as "resets Thu 5:00 PM EST": the weekday and
@@ -218,7 +221,8 @@ const DAY_MS = 24 * 60 * 60_000;
 export function resetTimeWords(resetsAtMs: number, now: number, timeZone?: string): string {
   const weekday = (at: number) => formatDate(at, { timeZone, weekday: "short" });
   const away = resetsAtMs - now;
-  const dated = away >= 7 * DAY_MS || (away > 2 * DAY_MS && weekday(resetsAtMs) === weekday(now));
+  const dated =
+    away >= CLOCK_WEEK_MS || (away > 2 * DAY_MS && weekday(resetsAtMs) === weekday(now));
   const day = dated
     ? formatDate(resetsAtMs, { timeZone, weekday: "short", month: "short", day: "numeric" })
     : weekday(resetsAtMs);

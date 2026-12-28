@@ -706,6 +706,10 @@ describe("Subscriptions rowView: when an empty or nearly empty row resets", () =
     expect(
       words(Date.UTC(2027, 2, 20, 21), Date.UTC(2027, 2, 13, 21, 30), "America/New_York"),
     ).toBe("resets Sat, Mar 20 5:00 PM EDT");
+    // Eight dates ahead, yet 167.25 hours across that change.
+    expect(words(Date.UTC(2027, 2, 21, 4), Date.UTC(2027, 2, 14, 4, 45), "America/New_York")).toBe(
+      "resets Sun, Mar 21 12:00 AM EDT",
+    );
     // Later today stays short.
     expect(words(thursday, thursday - 2 * hour, "America/New_York")).toBe("resets Thu 5:00 PM EST");
     expect(words(thursday, thursday - 7 * 24 * hour, "America/New_York")).toBe(
