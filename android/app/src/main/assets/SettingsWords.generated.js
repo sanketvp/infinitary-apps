@@ -31014,13 +31014,12 @@ ${events}` : prompt;
       return { text: settingsSubscriptionsEmptyNow(), tone: "danger" };
     return void 0;
   }
-  const WEEK_MS = 7 * 24 * 60 * 6e4;
+  const DAY_MS = 24 * 60 * 6e4;
   function resetTimeWords(resetsAtMs, now, timeZone) {
-    const day = formatDate(resetsAtMs, {
-      timeZone,
-      weekday: "short",
-      ...resetsAtMs - now >= WEEK_MS ? { month: "short", day: "numeric" } : {}
-    });
+    const weekday = (at) => formatDate(at, { timeZone, weekday: "short" });
+    const away = resetsAtMs - now;
+    const dated = away >= 7 * DAY_MS || away > 2 * DAY_MS && weekday(resetsAtMs) === weekday(now);
+    const day = dated ? formatDate(resetsAtMs, { timeZone, weekday: "short", month: "short", day: "numeric" }) : weekday(resetsAtMs);
     const time2 = formatTime(resetsAtMs, {
       timeZone,
       hour: "numeric",
@@ -31040,15 +31039,15 @@ ${events}` : prompt;
     } else if (left !== void 0 && left <= CREW_NEAR_FLOOR_PERCENT) {
       limiting = bounds.filter((window) => window.id === scope.limitingWindowId);
     }
-    if (limiting.length === 0) return void 0;
-    const at = Math.max(...limiting.map((window) => window.resetsAtMs ?? Number.NaN));
-    return at > now ? at : void 0;
+    const resets = limiting.map((window) => window.resetsAtMs ?? 0);
+    return resets.length > 0 && resets.every((at) => at > now) ? Math.max(...resets) : void 0;
   }
   function scopeVerdict(scope, windows, now, allModels) {
     const verdict = runwayVerdict(scope.runway, now, allModels);
-    const resetsAt = verdict && limitingResetMs(scope, windows, now);
-    if (!verdict || resetsAt === void 0) return verdict;
-    return { ...verdict, text: `${verdict.text} · ${resetTimeWords(resetsAt, now)}` };
+    const resetsAt = limitingResetMs(scope, windows, now);
+    if (resetsAt === void 0) return verdict;
+    const resets = resetTimeWords(resetsAt, now);
+    return verdict ? { ...verdict, text: `${verdict.text} · ${resets}` } : { text: resets, tone: "danger" };
   }
   function verdictFor(kind, row, now) {
     if (kind === "paused")
