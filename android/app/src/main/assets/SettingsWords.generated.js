@@ -22907,6 +22907,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Each subtotal includes the model calls made for its tasks.`;
   }
+  function uiTaskFactsResets(input) {
+    const when = input.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتجدد ${when}`;
+      case "cs":
+        return `obnoví se ${when}`;
+      case "de":
+        return `neu ab ${when}`;
+      case "es":
+        return `se renueva: ${when}`;
+      case "fr":
+        return `se renouvelle ${when}`;
+      case "ja":
+        return `${when} にリセット`;
+      case "ko":
+        return `${when}에 초기화`;
+      case "pl":
+        return `reset: ${when}`;
+      case "pt-BR":
+        return `renova ${when}`;
+      case "ru":
+        return `сброс: ${when}`;
+      case "vi":
+        return `đặt lại vào ${when}`;
+      case "zh-Hans":
+        return `${when} 重置`;
+      case "zh-Hant":
+        return `${when} 重設`;
+      case "en-XA":
+        return `[ŕéšéţš ${when} ~~~]`;
+      case "ar-XB":
+        return `‮resets ‬${when}`;
+    }
+    return `resets ${when}`;
+  }
   const saidTimeSchema = strictObject({ time: number() });
   const leafFillSchema = union([string(), number(), saidTimeSchema]);
   const saidPartSchema = strictObject({
@@ -24317,6 +24353,22 @@ ${events}` : prompt;
      */
     usingDefaults: boolean()
   });
+  function clockTime(at) {
+    const date2 = new Date(at);
+    const hours = date2.getHours();
+    const minutes = date2.getMinutes();
+    const hour12 = hours % 12 || 12;
+    const suffix = hours < 12 ? "am" : "pm";
+    return minutes === 0 ? `${hour12}${suffix}` : `${hour12}:${String(minutes).padStart(2, "0")}${suffix}`;
+  }
+  function formatResetText(resetsAtMs, now) {
+    if (!Number.isFinite(resetsAtMs)) return void 0;
+    const reset = new Date(resetsAtMs);
+    const nowDate = new Date(now);
+    if (reset.toDateString() === nowDate.toDateString()) return `resets ${clockTime(resetsAtMs)}`;
+    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    return `resets ${days[reset.getDay()]}`;
+  }
   const quotaWindowViewSchema = object({
     id: string(),
     label: string(),
@@ -30787,6 +30839,7 @@ ${events}` : prompt;
     );
     return { combined, ...allModels ? { allModels } : {}, scopes };
   }
+  const CREW_NEAR_FLOOR_PERCENT = 10;
   function formatDurationShort(ms) {
     const totalMinutes = Math.max(0, Math.round(ms / 6e4));
     const days = Math.floor(totalMinutes / (60 * 24));
@@ -30961,6 +31014,42 @@ ${events}` : prompt;
       return { text: settingsSubscriptionsEmptyNow(), tone: "danger" };
     return void 0;
   }
+  const WEEK_MS = 7 * 24 * 60 * 6e4;
+  function resetTimeWords(resetsAtMs, now, timeZone) {
+    const day = formatDate(resetsAtMs, {
+      timeZone,
+      weekday: "short",
+      ...resetsAtMs - now >= WEEK_MS ? { month: "short", day: "numeric" } : {}
+    });
+    const time2 = formatTime(resetsAtMs, {
+      timeZone,
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short"
+    });
+    return uiTaskFactsResets({ when: `${day} ${time2}` });
+  }
+  function limitingResetMs(scope, windows, now) {
+    const { runway, effectivePercentRemaining: left } = scope;
+    const bounds = windows.filter((window) => scope.boundedBy.includes(window.id));
+    let limiting = [];
+    if (runway.status === "exhausted_now") {
+      limiting = bounds.filter((window) => (window.percentRemaining ?? 1) <= 0);
+    } else if (runway.status === "projected_exhaustion") {
+      limiting = bounds.filter((window) => window.id === runway.limitingWindowId);
+    } else if (left !== void 0 && left <= CREW_NEAR_FLOOR_PERCENT) {
+      limiting = bounds.filter((window) => window.id === scope.limitingWindowId);
+    }
+    if (limiting.length === 0) return void 0;
+    const at = Math.max(...limiting.map((window) => window.resetsAtMs ?? Number.NaN));
+    return at > now ? at : void 0;
+  }
+  function scopeVerdict(scope, windows, now, allModels) {
+    const verdict = runwayVerdict(scope.runway, now, allModels);
+    const resetsAt = verdict && limitingResetMs(scope, windows, now);
+    if (!verdict || resetsAt === void 0) return verdict;
+    return { ...verdict, text: `${verdict.text} · ${resetTimeWords(resetsAt, now)}` };
+  }
   function verdictFor(kind, row, now) {
     if (kind === "paused")
       return { text: settingsSubscriptionsPaused(), tone: "neutral" };
@@ -30972,13 +31061,13 @@ ${events}` : prompt;
     }
     if (kind !== "ok" || !row) return void 0;
     const { allModels, scopes } = providerScopes(row, now);
-    if (allModels) return runwayVerdict(allModels.runway, now, true);
+    if (allModels) return scopeVerdict(allModels, row.windows, now, true);
     const lowest = scopes.reduce((a, b) => {
       if (!a || b.effectivePercentRemaining === void 0) return b;
       if (a.effectivePercentRemaining === void 0) return a;
       return b.effectivePercentRemaining < a.effectivePercentRemaining ? b : a;
     }, void 0);
-    return lowest ? runwayVerdict(lowest.runway, now, false) : void 0;
+    return lowest ? scopeVerdict(lowest, row.windows, now, false) : void 0;
   }
   function rowView(account, row, now) {
     return ownFolderSignIn(readRow(account, row, now), account);
@@ -31068,12 +31157,13 @@ ${events}` : prompt;
     }
     view.meters = (row?.windows ?? []).map((window) => {
       const signals = windowSignals(window, now);
+      const resetText = window.resetsAtMs === void 0 ? window.resetText : formatResetText(window.resetsAtMs, now);
       return {
         id: window.id,
         label: window.label,
         ...window.percentRemaining !== void 0 ? { percent: window.percentRemaining } : {},
         pace: window.pace ?? "unknown",
-        ...window.resetText ? { resetText: window.resetText } : {},
+        ...resetText ? { resetText } : {},
         ...signals.kind === "measured" ? { clock: signals.timeRemainingPercent } : {}
       };
     });

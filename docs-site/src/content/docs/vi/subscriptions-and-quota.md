@@ -11,7 +11,7 @@ source:
   "#your-google-ai-plan-through-antigravity":
     "a07c13bd659ada50"
   "#read-your-plans-allowance":
-    "1ec09ec4907e7315"
+    "cb214aac07fdca63"
   "#claude-code-access-through-a-hub":
     "d07234a332419e52"
   "#amazon-bedrock-through-your-organization":
@@ -160,6 +160,7 @@ Con số là phần còn lại.
 - Thanh chuyển sang màu hổ phách khi bạn đi nhanh hơn thời gian: dùng nhanh hơn mức đều đặn đủ kéo dài đến lúc đặt lại.
 - Con số chuyển sang màu hổ phách khi dưới một nửa, và màu đỏ khi dưới một phần năm.
 - Bên cạnh các đồng hồ, một cụm từ tóm tắt tài khoản: **đúng nhịp**, **hết sau** một khoảng thời gian, hoặc **hiện đã hết**.
+  Khi một tài khoản đã hết hoặc sắp hết, dòng này còn cho biết khi nào hạn mức được đặt lại, chẳng hạn **đặt lại vào Thứ 5 17:00 GMT+7**, theo múi giờ của máy tính hoặc điện thoại bạn đang xem.
 - **tính đến 3 giờ trước** nghĩa là lần đọc gần nhất đã cũ, nên các con số của nó bị làm mờ.
   Một lần đọc Claude vẫn cũ trong lúc Claude từ chối đăng nhập đã lưu hoặc yêu cầu Infinitary chờ, vì khi đó Infinitary ngừng đọc.
   Hạn mức được đọc lại khi đăng nhập thay đổi hoặc có công việc chạy trên tài khoản đó, sau thời gian chờ của Claude, hoặc khi bạn nhấn **Làm mới**.
